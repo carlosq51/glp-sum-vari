@@ -9,6 +9,7 @@ import {
   comprimirImagen,
   comprimirVarias,
   bytesLegibles,
+  opcionesDeSlot,
 } from "../../core/image-compress.js";
 
 export const APS_URL = "/api/uploader/proxy";
@@ -54,11 +55,13 @@ export async function getStatus({ vin, dateStr, apsUrl = APS_URL }) {
 }
 
 export async function uploadOne({ vin, dateStr, slot, file, onProgress, apsUrl = APS_URL }) {
+  // VIN y manómetros salen con más resolución (ver opcionesDeSlot).
   // El mimeType se toma de lo que REALMENTE se comprimió. Antes se mandaba
   // "image/jpeg" siempre, incluso cuando el archivo subía crudo por ser HEIC:
   // el servidor lo salvaba mirando los magic bytes, pero la mentira no ayudaba
   // a nadie a entender qué estaba pasando.
   const foto = await comprimirImagen(file, {
+    ...opcionesDeSlot(slot),
     onEtapa: (etapa) => onProgress?.({ phase: etapa }),
   });
 

@@ -14,7 +14,7 @@
 // zoom o su HDR, y como respaldo si el navegador no da getUserMedia.
 // =========================
 
-/** Lado mayor de la foto tomada. Después se comprime a 800 px (image-compress.js);
+/** Lado mayor de la foto tomada. Después se comprime a 800 px, 1200 en VIN y manómetros (image-compress.js);
  *  el doble deja margen para recortar sin cargar al celular con 12 MP. */
 const LADO_MAX_CAPTURA = 1600;
 const CALIDAD_CAPTURA = 0.9;

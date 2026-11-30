@@ -12,7 +12,7 @@
 // =========================
 
 import { S3Client, PutObjectCommand, ListObjectsV2Command, DeleteObjectCommand, HeadObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
-import { normalizeImage, isHeicBuffer_, huellaImagen } from "./lib/image-optimize.js";
+import { normalizeImage, isHeicBuffer_, huellaImagen, opcionesNormalizar } from "./lib/image-optimize.js";
 import { registrarHuella_, fotosRepetidas_, olvidarCopias_, marcarCopia_, borrarHuella_, fotosDelVin_, recalcularCopiasDe_ } from "./lib/fotos-huella.js";
 import { supabaseGet_ } from "./lib/supabase.js";
 
@@ -156,7 +156,7 @@ async function put(key, b64OrBuffer, contentType = "image/jpeg", metadata = unde
 }
 
 /** Como put, pero devuelve también lo que de verdad quedó guardado (para la huella). */
-async function subir_(key, b64OrBuffer, contentType = "image/jpeg", metadata = undefined) {
+async function subir_(key, b64OrBuffer, contentType = "image/jpeg", metadata = undefined, opcionesImagen = {}) {
   const client = getClient();
   const raw = Buffer.isBuffer(b64OrBuffer)
     ? b64OrBuffer
@@ -179,7 +179,7 @@ async function subir_(key, b64OrBuffer, contentType = "image/jpeg", metadata = u
 
   // Red de seguridad: re-comprime TODO (atrapa HEIC de iPhone y originales sin
   // comprimir cuando el canvas del cliente falló). Nunca lanza — fallback al original.
-  const { buffer: body, contentType: finalType, optimized } = await normalizeImage(raw, contentType);
+  const { buffer: body, contentType: finalType, optimized } = await normalizeImage(raw, contentType, opcionesImagen);
   if (optimized && raw.length > body.length * 1.5) {
     console.log(`[R2] optimizada ${key}: ${(raw.length / 1024).toFixed(0)}KB → ${(body.length / 1024).toFixed(0)}KB`);
   }
@@ -244,7 +244,8 @@ export async function r2UploadOne({ vin, dateStr, slot, b64, mimeType = "image/j
   // Producción marca COMPRESIÓN y SCANNER a quien subió esas fotos, no a
   // quien tenga el rol que "suele" hacerlas.
   const quien = String(email || "").trim().toLowerCase();
-  const { url, body } = await subir_(key, b64, mimeType, quien ? { "subido-por": quien } : undefined);
+  const { url, body } = await subir_(key, b64, mimeType, quien ? { "subido-por": quien } : undefined,
+    isRegistro ? opcionesNormalizar(slot) : {});
 
   // Huella para hallar fotos repetidas (lib/fotos-huella.js). Si falla, la
   // foto ya está guardada: solo se pierde el aviso.

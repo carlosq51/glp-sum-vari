@@ -32,6 +32,20 @@ export const PASO_CALIDAD = 0.09;
 /** Objetivo por foto. Si al comprimir se pasa, se baja calidad y se reintenta. */
 export const PRESUPUESTO_BYTES = 320 * 1024;
 
+/**
+ * Fotos que se tienen que LEER: el VIN (17 caracteres en una placa chica) y
+ * los manómetros de compresión. A 800 px q0.62 una B y un 8 se confundían
+ * (2026-11-30). Se subió con cautela —1200 px, q0.75— para medir antes de ir
+ * más arriba. Debe coincidir con SLOTS_NITIDOS de lib/image-optimize.js.
+ */
+export const SLOTS_NITIDOS = ["vin", "comp_1", "comp_2", "comp_3", "comp_4"];
+export const OPCIONES_NITIDA = { ladoMax: 1200, calidad: 0.75, presupuesto: 500 * 1024 };
+
+/** Opciones de comprimirImagen para una casilla: {} = las de siempre. */
+export function opcionesDeSlot(slot) {
+  return SLOTS_NITIDOS.includes(slot) ? { ...OPCIONES_NITIDA } : {};
+}
+
 /** Un decode colgado no se resuelve solo; sin tope el técnico se queda mirando. */
 export const TIMEOUT_DECODE_MS = 15000;
 
