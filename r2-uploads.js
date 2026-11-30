@@ -13,7 +13,7 @@
 
 import { S3Client, PutObjectCommand, ListObjectsV2Command, DeleteObjectCommand, HeadObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
 import { normalizeImage, isHeicBuffer_, huellaImagen } from "./lib/image-optimize.js";
-import { registrarHuella_, fotosRepetidas_, olvidarCopias_, marcarCopia_, borrarHuella_, fotosDelVin_ } from "./lib/fotos-huella.js";
+import { registrarHuella_, fotosRepetidas_, olvidarCopias_, marcarCopia_, borrarHuella_, fotosDelVin_, recalcularCopiasDe_ } from "./lib/fotos-huella.js";
 import { supabaseGet_ } from "./lib/supabase.js";
 
 /** Mensaje para el técnico: lo único que arregla esto es cambiar la cámara. */
@@ -261,6 +261,10 @@ export async function r2UploadOne({ vin, dateStr, slot, b64, mimeType = "image/j
     // casilla con una foto nueva la deja en null.
     await marcarCopia_(key, repetida[0]?.clave || null)
       .catch((e) => console.warn("[R2] copia_de:", e.message));
+    // Si esta casilla reemplazó a otra foto, las que eran "copia" de la
+    // anterior ya no se comparan con lo mismo.
+    await recalcularCopiasDe_(key)
+      .catch((e) => console.warn("[R2] recalcular copias:", e.message));
   } catch (e) {
     console.warn("[R2] huella:", e.message);
   }
@@ -598,6 +602,7 @@ export async function r2DeleteSlot({ vin, dateStr, slot }) {
 
   // Sin la foto, su huella no tiene que seguir contando (ver fotos-huella).
   await borrarHuella_(key).catch((e) => console.warn("[R2] borrar huella:", e.message));
+  await recalcularCopiasDe_(key).catch((e) => console.warn("[R2] recalcular copias:", e.message));
   olvidarCopias_(vin);
 
   return { ok: true, vin, slot, deleted: key };
