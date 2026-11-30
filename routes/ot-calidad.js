@@ -89,7 +89,7 @@ export async function bloqueoCierreCalidad_(vin) {
 async function datosCarro_(vin) {
   const v = encodeURIComponent(vin);
   const [vins, wos, previas] = await Promise.all([
-    sb_(`vins?select=vin,modelo,tanque_asignado,reductor_asignado&vin=eq.${v}&limit=1`),
+    sb_(`vins?select=vin,modelo,cliente,dua,ultima_ubicacion,tanque_asignado,reductor_asignado&vin=eq.${v}&limit=1`),
     sb_(`work_orders?select=id,numero_ot,tanque_registrado,reductor_registrado`
       + `&tipo_ot=eq.CONVERSION&vin=eq.${v}&order=fecha_creacion.desc&limit=1`),
     sb_(`${TABLA}?select=*&vin=eq.${v}&limit=1`),
@@ -110,6 +110,9 @@ router.get("/api/ot-calidad", async (req, res) => {
       ok: true,
       vin,
       modelo: d.vehiculo.modelo || "",
+      cliente: s_(d.vehiculo.cliente),
+      dua: s_(d.vehiculo.dua),
+      ubicacion: s_(d.vehiculo.ultima_ubicacion),
       tanqueVirtual: s_(d.vehiculo.tanque_asignado),
       reductorVirtual: s_(d.vehiculo.reductor_asignado),
       tanqueRegistrado: s_(d.wo?.tanque_registrado),

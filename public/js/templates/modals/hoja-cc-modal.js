@@ -51,5 +51,35 @@ export function hojaCcModal() {
         </div>
       </div>
     </div>
+
+    <!-- =========================
+        BUSCADOR DE ABAJO: ELEGIR QUÉ HACER CON EL CARRO
+        Dos caminos: la hoja CC para imprimir, o los datos del vehículo con
+        el Registro de OT (el mismo de Registro → Registro de OT).
+        ========================= -->
+    <div id="hccOpcModal" class="modal" aria-hidden="true">
+      <div class="modalBox">
+        <div class="modalHead">
+          <div class="modalTitle" id="hccOpcTitulo">Carro cerrado</div>
+          <button id="hccOpcClose" title="Cerrar">✕</button>
+        </div>
+
+        <div class="modalBody">
+          <div id="hccOpcMenu">
+            <div class="iotEnvios" style="grid-template-columns:1fr;">
+              <button id="hccOpcHoja" type="button" class="btnInicio iotEnviar">
+                🖨 Hoja CC
+                <small>marcar los puntos y pedirla a la oficina para imprimir</small>
+              </button>
+              <button id="hccOpcOt" type="button" class="btnInicio iotEnviar">
+                📋 Datos del vehículo y OT
+                <small>modelo, cliente, equipo asignado y N.º de OT</small>
+              </button>
+            </div>
+          </div>
+          <div id="hccOpcStage" style="display:none;"></div>
+        </div>
+      </div>
+    </div>
   `;
 }

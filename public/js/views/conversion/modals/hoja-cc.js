@@ -15,6 +15,7 @@ import { getJSON, postJSON } from "../../../core/api.js";
 import { createSuggest_ } from "../../../core/suggest.js";
 import { escapeHtml } from "../../../core/format.js";
 import { CC_FILAS, modeloCc_, marcaModelo_, MODELOS_CC_TEXTO } from "../../../templates/views/hoja-cc-view.js";
+import { abrirOtCalidad_ } from "./ot-calidad.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -173,8 +174,37 @@ async function enviar_() {
   }
 }
 
+// ─── Elegir: hoja CC o datos del vehículo + OT ───────────────────────────
+// El buscador de abajo ya no abre la hoja directo: el inspector elige.
+
+let opcVin_ = "";
+
+function opcMenu_() {
+  $("hccOpcMenu").style.display = "block";
+  const st = $("hccOpcStage");
+  st.style.display = "none";
+  st.innerHTML = "";
+}
+
+export function cerrarOpcCc_() {
+  const m = $("hccOpcModal");
+  if (m) { m.classList.remove("show"); m.setAttribute("aria-hidden", "true"); }
+  opcVin_ = "";
+  if ($("hccOpcStage")) opcMenu_();
+}
+
+function abrirOpcCc_(vin) {
+  const m = $("hccOpcModal");
+  if (!m || !vin) return;
+  opcVin_ = String(vin).trim().toUpperCase();
+  $("hccOpcTitulo").textContent = opcVin_;
+  opcMenu_();
+  m.classList.add("show");
+  m.setAttribute("aria-hidden", "false");
+}
+
 // Buscador de la vista de Calidad: carros con la calidad ya cerrada, la
-// haya cerrado quien la haya cerrado. Elegir uno abre este mismo modal.
+// haya cerrado quien la haya cerrado. Elegir uno abre el menú de opciones.
 const buscador_ = createSuggest_({
   input: "vinHojaCc",
   box: "vinSuggestHojaCc",
@@ -197,7 +227,7 @@ const buscador_ = createSuggest_({
   onPick(it) {
     const inp = $("vinHojaCc");
     if (inp) inp.value = "";
-    abrirHojaCc_(it.vin);
+    abrirOpcCc_(it.vin);
   },
 });
 
@@ -208,5 +238,23 @@ export function initHojaCc_() {
   $("hccEnviar")?.addEventListener("click", enviar_);
   $("hccModal")?.addEventListener("click", (e) => {
     if (e.target?.id === "hccModal") cerrarHojaCc_();
+  });
+
+  $("hccOpcClose")?.addEventListener("click", cerrarOpcCc_);
+  $("hccOpcModal")?.addEventListener("click", (e) => {
+    if (e.target?.id === "hccOpcModal") cerrarOpcCc_();
+  });
+  $("hccOpcHoja")?.addEventListener("click", () => {
+    const vin = opcVin_;
+    if (!vin) return;
+    cerrarOpcCc_();
+    abrirHojaCc_(vin);
+  });
+  $("hccOpcOt")?.addEventListener("click", () => {
+    if (!opcVin_) return;
+    $("hccOpcMenu").style.display = "none";
+    const st = $("hccOpcStage");
+    st.style.display = "block";
+    abrirOtCalidad_(st, opcVin_, opcMenu_);
   });
 }

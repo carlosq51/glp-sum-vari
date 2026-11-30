@@ -98,6 +98,12 @@ export async function abrirOtCalidad_(stage, vin, volver) {
         <div><span>VIN</span><b>${escapeHtml(r.vin)}</b></div>
         <div><span>Modelo</span><b>${escapeHtml(r.modelo || "—")}</b></div>
       </div>
+      ${(r.cliente || r.dua || r.ubicacion) ? `
+      <div class="iotCabTop" style="margin:8px 0 0;">
+        ${r.cliente ? `<div><span>Cliente</span><b>${escapeHtml(r.cliente)}</b></div>` : ""}
+        ${r.dua ? `<div><span>DUA</span><b>${escapeHtml(r.dua)}</b></div>` : ""}
+        ${r.ubicacion ? `<div><span>Ubicación</span><b>${escapeHtml(r.ubicacion)}</b></div>` : ""}
+      </div>` : ""}
     </div>
     ${estadoRegistro_(reg)}
 
