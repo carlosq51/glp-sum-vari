@@ -103,22 +103,63 @@
 .smxSeg button.is-on { background: var(--btnBg); color: var(--btnText); }
 .smxAyuda { margin: 10px 0 12px; font-size: var(--fs-sm); color: var(--muted); line-height: 1.45; }
 
-.smxTexto {
-  width: 100%; box-sizing: border-box; min-height: 130px; resize: vertical; margin-top: 4px;
-  padding: 10px 12px; border-radius: var(--radiusSm); border: 1px solid var(--surfaceLine);
-  background: var(--surface2); color: var(--text);
-  font: 13px/1.5 var(--font-mono, ui-monospace, Consolas, monospace); tab-size: 22;
+.smxPegarFila { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; align-items: stretch; }
+.smxPegar {
+  flex: 1 1 240px; min-width: 0; height: 42px; min-height: 42px; resize: none; box-sizing: border-box;
+  padding: 10px 12px; border-radius: var(--radiusSm); border: 1.5px dashed var(--pillLine);
+  background: var(--surface2); color: var(--text); font: 600 var(--fs-sm)/1.4 inherit; overflow: hidden;
 }
-.smxTexto:focus { outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 1px; }
-.smxFilaBtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.smxFilaBtns > * { width: auto; height: 38px; padding: 0 14px; }
+.smxPegar:focus { outline: none; border-style: solid; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface2)); }
+.smxPegarFila > label, .smxPegarFila > button { width: auto; height: 42px; padding: 0 14px; }
 .smxArchivo { display: inline-flex; align-items: center; gap: 6px; border-radius: var(--radiusSm); border: var(--border-w-md) solid var(--pillLine); cursor: pointer; font-size: var(--fs-md); font-weight: var(--fw-extrabold); }
 
-.smxPrevia:not(:empty) { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.smxResumen:not(:empty) { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
 .smxResumenLista { display: flex; flex-wrap: wrap; gap: 6px; }
-.smxProblemas { margin: 0; padding: 8px 12px 8px 28px; border-radius: var(--radiusSm); font-size: var(--fs-sm); line-height: 1.45; }
-.smxProblemas.is-bad { background: var(--dangerBg); }
-.smxProblemas.is-warn { background: var(--warnBg); }
+.smxCompletar { display: flex; gap: 10px; align-items: flex-start; font-size: var(--fs-sm); line-height: 1.4; cursor: pointer; }
+.smxCompletar input { margin-top: 2px; width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--tone-blue); }
+
+/* Cuadros tipo Excel */
+.smxGridSlot:not(:empty) { margin-top: 10px; }
+.smxGridWrap { overflow: auto; max-height: 520px; border: 1px solid var(--surfaceLine); border-radius: var(--radiusSm); background: var(--surface); }
+.smxGrid { border-collapse: separate; border-spacing: 0; font-size: 12.5px; min-width: 100%; }
+.smxGrid th, .smxGrid td { border-right: 1px solid var(--surfaceLine); border-bottom: 1px solid var(--surfaceLine); padding: 0; }
+.smxGrid thead th { position: sticky; top: 0; z-index: 2; background: var(--surface2); padding: 4px; }
+.smxGrid thead th[data-rol="vin"] { background: color-mix(in srgb, var(--accent) 22%, var(--surface2)); }
+.smxGrid thead th[data-rol="fe"], .smxGrid thead th[data-rol="fs"] { background: color-mix(in srgb, var(--ok) 20%, var(--surface2)); }
+.smxColRol {
+  width: 100%; min-width: 108px; height: 30px; padding: 0 24px 0 8px; border-radius: 6px;
+  border: 1px solid var(--pillLine); background-color: var(--surface); color: var(--text);
+  font-size: 12px; font-weight: 800;
+  /* la flecha es la imagen de fondo global de select: que no se repita */
+  background-repeat: no-repeat; background-position: right 8px center; background-size: 10px 7px;
+}
+.smxGridN {
+  position: sticky; left: 0; z-index: 1; min-width: 34px; padding: 0 6px !important; text-align: right;
+  background: var(--surface2); color: var(--muted); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums;
+}
+.smxGrid thead .smxGridN { z-index: 3; }
+.smxGrid td[data-c] {
+  padding: 5px 8px; white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis;
+  color: var(--muted); outline: none; cursor: text; min-width: 40px;
+}
+.smxGrid td[data-rol=""] { opacity: .55; }
+.smxGrid td[data-rol="vin"] { color: var(--text); font-family: var(--font-mono, monospace); font-weight: 600; }
+.smxGrid td[data-rol="fe"], .smxGrid td[data-rol="fs"] { color: var(--text); font-variant-numeric: tabular-nums; }
+.smxGrid td[data-c]:focus { box-shadow: inset 0 0 0 2px var(--accent); background: var(--surface); white-space: normal; overflow: visible; }
+/* la fecha calculada se ve dentro del cuadro vacío; al escribir, la reemplaza */
+.smxGrid td[data-calc]:empty::before { content: attr(data-calc); color: var(--tone-blue); font-style: italic; font-weight: 600; }
+.smxGrid td[data-calc] { background: color-mix(in srgb, var(--tone-blue) 12%, transparent); }
+.smxGrid tr[data-estado="bad"] td[data-rol]:not([data-rol=""]) { background: var(--dangerBg); }
+.smxGrid tr[data-estado="titulos"] td { font-weight: var(--fw-extrabold); color: var(--muted); background: var(--pillBg); }
+.smxGrid tr[data-estado="vacia"] td[data-c] { opacity: .4; }
+.smxGridEst { padding: 4px 8px !important; min-width: 200px; max-width: 340px; white-space: normal; }
+.smxGridEstH { min-width: 200px; text-align: left; font-size: var(--fs-2xs); text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
+.smxEst { font-size: 12px; font-weight: var(--fw-bold); color: var(--t); line-height: 1.3; display: block; }
+.smxEst[data-tono="ok"] { font-size: 14px; }
+.smxGridX { padding: 0 2px !important; }
+.smxBorrarFila { width: 26px; height: 26px; padding: 0; border: 0; background: transparent; color: var(--muted); border-radius: 6px; }
+.smxBorrarFila:hover { background: var(--dangerBg); color: var(--danger); filter: none; }
+.smxGridAyuda { margin: 6px 0 0; }
 .smxExtra:not(:empty) { margin-top: 12px; }
 .smxExtra select, .smxExtra input { max-width: 260px; height: 40px; }
 

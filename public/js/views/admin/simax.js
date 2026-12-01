@@ -16,7 +16,7 @@ import { icon } from "../../core/icons.js";
 import { exportXls_ } from "../../core/xls.js";
 import { leerXlsx_ } from "../../core/xlsx-leer.js";
 import {
-  leerListaSimax_, normalizarFechaSimax_, estadoSimax_, colSimax_, resumirReporteSimax_, SIMAX_MAX_VIN,
+  tablaDesdeTexto_, sugerirColumnas_, filasDesdeTabla_, fmtMinSimax_, normalizarFechaSimax_, estadoSimax_, colSimax_, resumirReporteSimax_, SIMAX_MAX_VIN,
 } from "../../../../lib/simax-lista.js";
 
 const TIPO_TXT = { GRUPOS: "Por grupos", UNO: "Uno por uno" };
@@ -41,7 +41,10 @@ const st = {
   datos: null,          // /api/simax/estado
   tipo: "GRUPOS",
   modo: "PRUEBA",
-  leida: null,          // resultado de leerListaSimax_
+  tabla: null,          // celdas tal como se pegaron (string[][])
+  cols: null,           // { titulos, vin, fe, fs }: qué columna es qué (-1 = ninguna)
+  completar: true,      // calcular la fecha que falta con la duración típica de la lista
+  leida: null,          // resultado de filasDesdeTabla_
   vinPrueba: "",
   max: "",
   enviando: false,
@@ -188,14 +191,15 @@ function formulario_() {
         <div><span class="smxEtq">Modo</span>${seg_("modo", [["PRUEBA", "Prueba"], ["REAL", "Real"]], st.modo)}</div>
       </div>
       <p class="smxAyuda"></p>
-      <label class="smxEtq" for="smxTexto">Lista: pega desde Excel las columnas VIN, FECHA_ENTRADA y FECHA_SALIDA (con o sin títulos)</label>
-      <textarea id="smxTexto" class="smxTexto" rows="7" wrap="off" spellcheck="false" autocomplete="off"
-        placeholder="VIN&#9;FECHA_ENTRADA&#9;FECHA_SALIDA&#10;LVTDB11B4VH519044&#9;01/12/2026 08:30&#9;02/12/2026 17:10"></textarea>
-      <div class="smxFilaBtns">
-        <label class="adminBtnGhost smxArchivo">${icon("download", 15)} Abrir lista.xlsx o CSV<input type="file" accept=".xlsx,.csv,.txt,.tsv" hidden></label>
+      <span class="smxEtq">Lista: copia las filas en Excel o Google Sheets y pégalas aquí. Después elige arriba de cada columna qué es (VIN, entrada, salida).</span>
+      <div class="smxPegarFila">
+        <textarea class="smxPegar" rows="1" wrap="off" spellcheck="false" autocomplete="off" aria-label="Pegar lista"
+          placeholder="Haz clic aquí y pega (Ctrl+V)"></textarea>
+        <label class="adminBtnGhost smxArchivo">${icon("download", 15)} Abrir .xlsx o CSV<input type="file" accept=".xlsx,.csv,.txt,.tsv" hidden></label>
         <button type="button" class="adminBtnGhost smxLimpiar">Limpiar</button>
       </div>
-      <div class="smxPrevia"></div>
+      <div class="smxResumen"></div>
+      <div class="smxGridSlot"></div>
       <div class="smxExtra"></div>
       <div class="smxEnviarFila">
         <span class="smxEnviarMsg small"></span>
@@ -204,25 +208,118 @@ function formulario_() {
     </section>`;
 }
 
-function previa_() {
+// ── La tabla (cuadros tipo Excel) ───────────────────────────────────────
+// st.tabla son las celdas tal como se pegaron; st.cols dice qué columna es
+// qué (lo elige quien pega, arriba de cada columna). De ahí sale st.leida
+// con lib/simax-lista.js → filasDesdeTabla_. Nada se adivina por fila.
+const ROLES_COL = [["", "—"], ["vin", "VIN"], ["fe", "Entrada GLP"], ["fs", "Salida GLP"]];
+const rolDe_ = (i) => (st.cols?.vin === i ? "vin" : st.cols?.fe === i ? "fe" : st.cols?.fs === i ? "fs" : "");
+
+function recalcular_() {
+  st.leida = st.tabla?.length ? filasDesdeTabla_(st.tabla, st.cols, { completar: st.completar }) : null;
+}
+
+function cargarTabla_(host, tabla) {
+  // sin columnas ni filas vacías al final
+  const t = tabla.map(r => r.map(c => String(c ?? "").trim()));
+  while (t.length && !t[t.length - 1].some(Boolean)) t.pop();
+  st.tabla = t.length ? t : null;
+  st.cols = st.tabla ? sugerirColumnas_(st.tabla) : null;
+  recalcular_();
+  pintarGrid_(host);
+  pintarFormulario_(host);
+}
+
+function resumen_() {
   const l = st.leida;
   if (!l) return "";
   const n = l.filas.length;
+  const calc = l.filas.filter(f => f.calc).length;
   const sinFecha = l.filas.filter(f => !f.fe || !f.fs).length;
-  const lista = (arr, clase) => arr.length ? `<ul class="smxProblemas ${clase}">${arr.slice(0, 12).map(p =>
-    `<li><b>Línea ${p.linea}</b>${p.vin ? ` · <code>${esc(p.vin)}</code>` : ""}: ${esc(p.msg)}</li>`).join("")}${arr.length > 12 ? `<li>… y ${arr.length - 12} más</li>` : ""}</ul>` : "";
-  const filas = l.filas.slice(0, 8).map(f => `<tr><td class="smxVin">${esc(f.vin)}</td><td>${esc(f.fe || "—")}</td><td>${esc(f.fs || "—")}</td></tr>`).join("");
+  const repetidos = l.avisos.filter(a => /^Repetido/.test(a.msg)).length;
+  const faltaCol = st.cols.vin < 0 ? "Elige qué columna es el VIN." : st.cols.fe < 0 || st.cols.fs < 0 ? "Elige qué columnas son la entrada y la salida de GLP." : "";
   return `
     <div class="smxResumenLista">
       ${pill_(`${n} VIN`, n ? "ok" : "muted")}
       ${l.problemas.length ? pill_(`${l.problemas.length} con problema`, "bad") : ""}
+      ${calc ? pill_(`${calc} fecha${calc > 1 ? "s" : ""} calculada${calc > 1 ? "s" : ""}`, "info") : ""}
       ${sinFecha ? pill_(`${sinFecha} sin fecha`, "warn") : ""}
+      ${repetidos ? pill_(`${repetidos} repetido${repetidos > 1 ? "s" : ""}`, "warn") : ""}
       ${n > SIMAX_MAX_VIN ? pill_(`máximo ${SIMAX_MAX_VIN}`, "bad") : ""}
     </div>
-    ${lista(l.problemas, "is-bad")}
-    ${lista(l.avisos, "is-warn")}
-    ${n ? `<div class="dataTableScroll"><table class="dataTable smxTabla"><thead><tr><th>VIN</th><th>Entrada a GLP</th><th>Salida de GLP</th></tr></thead>
-      <tbody>${filas}</tbody></table></div>${n > 8 ? `<div class="small muted">… y ${n - 8} más</div>` : ""}` : ""}`;
+    ${faltaCol ? `<div class="smxAviso">${faltaCol}</div>` : ""}
+    ${l.duracionMin != null ? `<label class="smxCompletar"><input type="checkbox" class="smxCompletarChk"${st.completar ? " checked" : ""}>
+      <span>Si falta la entrada o la salida, calcularla con lo que dura un carro en GLP en esta lista
+      (<b>${fmtMinSimax_(l.duracionMin)}</b>, la mediana). Las calculadas salen en azul y se pueden corregir.</span></label>` : ""}`;
+}
+
+function estadoFila_(ln) {
+  if (!ln || ln.estado === "vacia") return "";
+  if (ln.estado === "ok") return `<span class="smxEst" data-tono="ok" title="Lista">✓</span>`;
+  if (ln.estado === "titulos") return `<span class="smxEst" data-tono="muted">títulos</span>`;
+  const tono = { calc: "info", warn: "warn", bad: "bad" }[ln.estado] || "muted";
+  return `<span class="smxEst" data-tono="${tono}">${esc(ln.msg)}</span>`;
+}
+
+function pintarGrid_(host) {
+  const slot = host.querySelector(".smxGridSlot");
+  if (!slot) return;
+  if (!st.tabla) { slot.innerHTML = ""; return; }
+  const ancho = Math.max(1, ...st.tabla.map(r => r.length));
+  const lineas = st.leida?.lineas || [];
+  const cab = Array.from({ length: ancho }, (_, i) => {
+    const rol = rolDe_(i);
+    return `<th data-rol="${rol}"><select class="smxColRol" data-col="${i}" aria-label="Columna ${i + 1}">
+      ${ROLES_COL.map(([v, t]) => `<option value="${v}"${v === rol ? " selected" : ""}>${t}</option>`).join("")}</select></th>`;
+  }).join("");
+  const filas = st.tabla.map((r, ri) => {
+    const ln = lineas[ri] || { estado: "vacia" };
+    const celdas = Array.from({ length: ancho }, (_, i) => {
+      const rol = rolDe_(i);
+      const calc = ln.calc?.[rol];
+      return `<td contenteditable="plaintext-only" spellcheck="false" data-c="${i}" data-rol="${rol}"${calc ? ` data-calc="${esc(calc)}" title="Calculada: ${esc(calc)}"` : ""}>${esc(r[i] ?? "")}</td>`;
+    }).join("");
+    return `<tr data-r="${ri}" data-estado="${ln.estado}"><th class="smxGridN">${ri + 1}</th>${celdas}
+      <td class="smxGridEst">${estadoFila_(ln)}</td>
+      <td class="smxGridX"><button type="button" class="smxBorrarFila" data-r="${ri}" title="Quitar fila" aria-label="Quitar fila ${ri + 1}">${icon("x", 13)}</button></td></tr>`;
+  }).join("");
+  slot.innerHTML = `
+    <div class="smxGridWrap"><table class="smxGrid">
+      <thead><tr><th class="smxGridN"></th>${cab}<th class="smxGridEstH">Estado</th><th></th></tr></thead>
+      <tbody>${filas}</tbody>
+    </table></div>
+    <p class="small muted smxGridAyuda">Puedes escribir en los cuadros, pegar encima de una celda o quitar filas con ✕. Las columnas en gris no se envían.</p>`;
+}
+
+/** Después de editar una celda: estados y resumen, sin redibujar la tabla (no se pierde el cursor). */
+function refrescarGrid_(host) {
+  recalcular_();
+  const lineas = st.leida?.lineas || [];
+  host.querySelectorAll(".smxGrid tbody tr").forEach(tr => {
+    const ri = Number(tr.dataset.r);
+    const ln = lineas[ri] || { estado: "vacia" };
+    tr.dataset.estado = ln.estado;
+    tr.querySelector(".smxGridEst").innerHTML = estadoFila_(ln);
+    tr.querySelectorAll("td[data-c]").forEach(td => {
+      const calc = ln.calc?.[td.dataset.rol];
+      if (calc) { td.dataset.calc = calc; td.title = `Calculada: ${calc}`; } else { delete td.dataset.calc; td.removeAttribute("title"); }
+    });
+  });
+  pintarFormulario_(host);
+}
+
+/** Pegar varias celdas encima de una: se escriben desde ahí hacia la derecha y abajo, como en Excel. */
+function pegarEn_(host, r0, c0, texto) {
+  const bloque = tablaDesdeTexto_(texto);
+  bloque.forEach((fila, dr) => {
+    const r = r0 + dr;
+    while (st.tabla.length <= r) st.tabla.push([]);
+    fila.forEach((v, dc) => { st.tabla[r][c0 + dc] = v; });
+  });
+  for (const r of st.tabla) for (let i = 0; i < r.length; i++) if (r[i] == null) r[i] = "";
+  recalcular_();
+  pintarGrid_(host);
+  pintarFormulario_(host);
 }
 
 function extra_() {
@@ -241,14 +338,18 @@ function motivoNoEnviar_() {
   const a = st.datos?.agente;
   const n = st.leida?.filas.length || 0;
   if (st.datos?.abierta) return "Ya hay una ejecución en curso.";
-  if (!n) return "Pega o abre la lista.";
-  if (st.leida.problemas.length) return "Corrige las líneas con problema (o bórralas) antes de enviar.";
+  if (!st.tabla) return "Pega o abre la lista.";
+  if (st.cols.vin < 0) return "Elige qué columna es el VIN.";
+  if (st.cols.fe < 0 || st.cols.fs < 0) return "Elige qué columnas son la entrada y la salida de GLP.";
+  if (!n) return "No hay ningún VIN válido en la columna elegida.";
+  if (st.leida.problemas.length) return "Corrige los cuadros en rojo (o quita esas filas) antes de enviar.";
   if (n > SIMAX_MAX_VIN) return `Como máximo ${SIMAX_MAX_VIN} VIN por envío.`;
   if (!a?.enLinea) return "La laptop no está conectada.";
   if (a.ocupado) return "El robot está corriendo en la laptop.";
   return "";
 }
 
+/** Opciones, resumen y botón. La tabla no se toca aquí (la redibuja pintarGrid_). */
 function pintarFormulario_(host) {
   const f = host.querySelector(".smxNueva");
   if (!f) return;
@@ -257,16 +358,17 @@ function pintarFormulario_(host) {
     s.querySelectorAll("button").forEach(b => { b.classList.toggle("is-on", b.dataset.v === v); b.setAttribute("aria-checked", String(b.dataset.v === v)); });
   });
   f.querySelector(".smxAyuda").textContent = `${AYUDA[st.tipo]} ${AYUDA[st.modo]}`;
-  f.querySelector(".smxPrevia").innerHTML = previa_();
-  f.querySelector(".smxExtra").innerHTML = extra_();
+  f.querySelector(".smxResumen").innerHTML = resumen_();
+  const extra = f.querySelector(".smxExtra");
+  if (!extra.contains(document.activeElement)) extra.innerHTML = extra_();
   const motivo = motivoNoEnviar_();
   const btn = f.querySelector(".smxEnviar");
   btn.disabled = !!motivo || st.enviando;
   btn.textContent = st.enviando ? "Enviando…" : `Enviar a la laptop${st.modo === "REAL" ? " (Real)" : " (Prueba)"}`;
   btn.classList.toggle("smxBtnReal", st.modo === "REAL");
-  const msg = f.querySelector(".smxEnviarMsg");
-  msg.textContent = motivo;
+  f.querySelector(".smxEnviarMsg").textContent = motivo;
 }
+
 
 // ── Historial ───────────────────────────────────────────────────────────
 function historial_(lista) {
@@ -301,7 +403,10 @@ function hojasDe_(e) {
   // Primero "Por VIN", luego "Qué se escribió", luego el resto.
   const orden = (h) => ({ reporte: 0, estaejecucion: 1 }[h.nombre.toLowerCase().replace(/[^a-z]/g, "")] ?? 2);
   hojas.sort((a, b) => orden(a) - orden(b));
-  if (e.lista?.length) hojas.push({ nombre: "Lista enviada", headers: ["VIN", "FECHA_ENTRADA", "FECHA_SALIDA"], rows: e.lista.map(f => [f.vin, f.fe, f.fs]) });
+  if (e.lista?.length) {
+    const nota = (f) => (f.calc?.includes("fe") ? "Entrada calculada en la app" : f.calc?.includes("fs") ? "Salida calculada en la app" : "");
+    hojas.push({ nombre: "Lista enviada", headers: ["VIN", "FECHA_ENTRADA", "FECHA_SALIDA", "Nota"], rows: e.lista.map(f => [f.vin, f.fe, f.fs, nota(f)]) });
+  }
   return hojas;
 }
 
@@ -497,21 +602,18 @@ function cerrarDetalle_(host) {
   refrescar_(host);
 }
 
-function leerTexto_(host, texto) {
-  st.leida = texto.trim() ? leerListaSimax_(texto) : null;
-  pintarFormulario_(host);
-}
-
 async function enviar_(host) {
   const filas = st.leida?.filas || [];
   if (motivoNoEnviar_() || !filas.length) return;
+  const calc = filas.filter(f => f.calc).length;
   if (st.modo === "REAL" && !window.confirm(
-    `Se van a registrar en SIMAX los movimientos de ${filas.length} VIN (${TIPO_TXT[st.tipo].toLowerCase()}).\n\n` +
+    `Se van a registrar en SIMAX los movimientos de ${filas.length} VIN (${TIPO_TXT[st.tipo].toLowerCase()}).` +
+    `${calc ? `\n${calc} con una fecha calculada (en azul en la tabla).` : ""}\n\n` +
     "La laptop no se debe usar mientras corre: mover el mouse lo pausa y un clic lo detiene. ¿Enviar?")) return;
   st.enviando = true;
   pintarFormulario_(host);
   try {
-    const body = { tipo: st.tipo, modo: st.modo, lista: filas.map(({ vin, fe, fs }) => ({ vin, fe, fs })) };
+    const body = { tipo: st.tipo, modo: st.modo, lista: filas.map(({ vin, fe, fs, calc: c }) => (c ? { vin, fe, fs, calc: c } : { vin, fe, fs })) };
     if (st.tipo === "UNO" && st.modo === "PRUEBA") body.vin = st.vinPrueba;
     if (st.tipo === "UNO" && st.modo === "REAL" && st.max) body.max = Number(st.max);
     await api_("/api/simax/ejecuciones", { method: "POST", body: JSON.stringify(body) });
@@ -530,19 +632,15 @@ async function enviar_(host) {
 }
 
 async function archivo_(host, f) {
-  const ta = host.querySelector(".smxTexto");
   try {
-    let texto;
     if (/\.xlsx$/i.test(f.name)) {
       const filas = await leerXlsx_(f);
       // Las fechas de Excel llegan como número de serie (46357.35…): se muestran como fecha.
       const legible = (c) => (/^\d{5}(\.\d+)?$/.test(c) && normalizarFechaSimax_(c).valor) || c;
-      texto = filas.map(r => r.map(legible).join("\t")).join("\n");
+      cargarTabla_(host, filas.map(r => r.map(legible)));
     } else {
-      texto = await f.text();
+      cargarTabla_(host, tablaDesdeTexto_(await f.text()));
     }
-    ta.value = texto;
-    leerTexto_(host, texto);
   } catch (err) {
     host.querySelector(".smxEnviarMsg").textContent = `No pude leer ${f.name}: ${err.message || err}`;
   }
@@ -570,21 +668,75 @@ export async function renderSimaxTab(wrap) {
       <div class="smxDetalleSlot" hidden></div>
     </div>`;
   const host = wrap.querySelector(".smx");
-  const ta = host.querySelector(".smxTexto");
-  if (st.leida && st.textoGuardado) ta.value = st.textoGuardado;
+  const ta = host.querySelector(".smxPegar");
 
-  let tLeer = null;
+  // Pegar en el cuadro de arriba: reemplaza la tabla. En el celular (donde no
+  // siempre llega el evento paste) se toma lo escrito/pegado al rato.
+  ta.addEventListener("paste", (ev) => {
+    const texto = ev.clipboardData?.getData("text/plain");
+    if (texto == null) return;
+    ev.preventDefault();
+    if (texto.trim()) cargarTabla_(host, tablaDesdeTexto_(texto));
+  });
+  let tPegar = null;
   ta.addEventListener("input", () => {
-    st.textoGuardado = ta.value;
-    clearTimeout(tLeer);
-    tLeer = setTimeout(() => leerTexto_(host, ta.value), 250);
+    clearTimeout(tPegar);
+    tPegar = setTimeout(() => {
+      if (ta.value.trim()) { cargarTabla_(host, tablaDesdeTexto_(ta.value)); ta.value = ""; }
+    }, 700);
+  });
+
+  // Celdas: escribir actualiza el estado sin redibujar; pegar varias celdas las reparte.
+  let tCelda = null;
+  host.addEventListener("input", (ev) => {
+    const td = ev.target.closest?.(".smxGrid td[data-c]");
+    if (td && st.tabla) {
+      const r = Number(td.closest("tr").dataset.r), c = Number(td.dataset.c);
+      while (st.tabla[r].length <= c) st.tabla[r].push("");
+      st.tabla[r][c] = td.textContent.replace(/\s+/g, " ").trim();
+      clearTimeout(tCelda);
+      tCelda = setTimeout(() => refrescarGrid_(host), 250);
+      return;
+    }
+    if (ev.target.matches(".smxBusca") && st.detalle) {
+      st.busca = ev.target.value;
+      const h = hojasDe_(st.detalle).find(x => x.nombre === st.hoja);
+      host.querySelector(".smxHojaCuerpo").innerHTML = tablaHoja_(h);
+    }
+    if (ev.target.matches(".smxMax")) st.max = ev.target.value;
+  });
+  host.addEventListener("paste", (ev) => {
+    const td = ev.target.closest?.(".smxGrid td[data-c]");
+    if (!td || !st.tabla) return;
+    const texto = ev.clipboardData?.getData("text/plain") || "";
+    if (!/[\t\n]/.test(texto.trim())) return;   // un solo valor: pegado normal en la celda
+    ev.preventDefault();
+    pegarEn_(host, Number(td.closest("tr").dataset.r), Number(td.dataset.c), texto);
+  });
+  host.addEventListener("keydown", (ev) => {
+    // Enter baja a la celda de abajo, como en Excel (no mete saltos de línea).
+    const td = ev.target.closest?.(".smxGrid td[data-c]");
+    if (!td || ev.key !== "Enter") return;
+    ev.preventDefault();
+    const abajo = td.closest("tr").nextElementSibling?.querySelector(`td[data-c="${td.dataset.c}"]`);
+    (abajo || td).focus();
   });
 
   host.addEventListener("click", (ev) => {
     const t = ev.target;
     const seg = t.closest(".smxSeg button");
     if (seg) { st[seg.closest(".smxSeg").dataset.k] = seg.dataset.v; pintarFormulario_(host); return; }
-    if (t.closest(".smxLimpiar")) { ta.value = ""; st.textoGuardado = ""; leerTexto_(host, ""); ta.focus(); return; }
+    if (t.closest(".smxLimpiar")) { cargarTabla_(host, []); ta.value = ""; ta.focus(); return; }
+    const borrar = t.closest(".smxBorrarFila");
+    if (borrar && st.tabla) {
+      const r = Number(borrar.dataset.r);
+      st.tabla.splice(r, 1);
+      if (st.cols.titulos === r) st.cols.titulos = -1;
+      else if (st.cols.titulos > r) st.cols.titulos--;
+      if (!st.tabla.length) st.tabla = null;
+      recalcular_(); pintarGrid_(host); pintarFormulario_(host);
+      return;
+    }
     if (t.closest(".smxEnviar")) { enviar_(host); return; }
     if (t.closest(".smxRefrescar")) { refrescar_(host); return; }
     const det = t.closest(".smxDetener");
@@ -607,12 +759,11 @@ export async function renderSimaxTab(wrap) {
     if (t.closest(".smxVolver")) { cerrarDetalle_(host); return; }
     if (t.closest(".smxExcel") && st.detalle) { excel_(st.detalle); return; }
     if (t.closest(".smxReenviar") && st.detalle?.lista) {
-      const texto = ["VIN\tFECHA_ENTRADA\tFECHA_SALIDA", ...st.detalle.lista.map(f => `${f.vin}\t${f.fe}\t${f.fs}`)].join("\n");
+      const tabla = [["VIN", "FECHA_ENTRADA", "FECHA_SALIDA"], ...st.detalle.lista.map(f => [f.vin, f.fe, f.fs])];
       st.tipo = st.detalle.tipo; st.modo = st.detalle.modo;
       if (st.detalle.vin_prueba) st.vinPrueba = st.detalle.vin_prueba;
-      ta.value = texto; st.textoGuardado = texto;
       cerrarDetalle_(host);
-      leerTexto_(host, texto);
+      cargarTabla_(host, tabla);
       host.querySelector(".smxNuevaSlot").scrollIntoView?.({ behavior: "smooth" });
       return;
     }
@@ -631,15 +782,20 @@ export async function renderSimaxTab(wrap) {
     }
   });
 
-  host.addEventListener("input", (ev) => {
-    if (ev.target.matches(".smxBusca") && st.detalle) {
-      st.busca = ev.target.value;
-      const h = hojasDe_(st.detalle).find(x => x.nombre === st.hoja);
-      host.querySelector(".smxHojaCuerpo").innerHTML = tablaHoja_(h);
-    }
-    if (ev.target.matches(".smxMax")) st.max = ev.target.value;
-  });
   host.addEventListener("change", (ev) => {
+    const sel = ev.target.closest?.(".smxColRol");
+    if (sel && st.tabla) {
+      const i = Number(sel.dataset.col), rol = sel.value;
+      for (const k of ["vin", "fe", "fs"]) if (st.cols[k] === i) st.cols[k] = -1;   // la columna deja su rol anterior
+      if (rol) st.cols[rol] = i;                                                   // y el rol deja su columna anterior
+      recalcular_(); pintarGrid_(host); pintarFormulario_(host);
+      return;
+    }
+    if (ev.target.matches(".smxCompletarChk")) {
+      st.completar = ev.target.checked;
+      recalcular_(); pintarGrid_(host); pintarFormulario_(host);
+      return;
+    }
     if (ev.target.matches(".smxVinPrueba")) st.vinPrueba = ev.target.value;
     if (ev.target.matches(".smxArchivo input[type=file]") && ev.target.files?.[0]) {
       archivo_(host, ev.target.files[0]);
@@ -647,6 +803,8 @@ export async function renderSimaxTab(wrap) {
     }
   });
 
+  recalcular_();
+  pintarGrid_(host);
   pintarFormulario_(host);
   await refrescar_(host);
   programar_(host);

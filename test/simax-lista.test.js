@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  leerListaSimax_, normalizarFechaSimax_, validarListaSimax_, resumirReporteSimax_, estadoSimax_,
+  leerListaSimax_, tablaDesdeTexto_, sugerirColumnas_, filasDesdeTabla_, normalizarFechaSimax_, validarListaSimax_, resumirReporteSimax_, estadoSimax_,
 } from "../lib/simax-lista.js";
 
 // La lista que se pega en Admin → Robot SIMAX llega de Excel, de un CSV o de
@@ -59,6 +59,36 @@ describe("leerListaSimax_", () => {
     ]);
     expect(r.filas[2]).toMatchObject({ vin: "9BWBL6DF2VT305819", fe: "", fs: "" });
     expect(r.avisos.map(a => a.linea)).toEqual([3]);
+  });
+  it("columnas por columna, no por fila: una entrada vacía no se confunde con la salida", () => {
+    // Filas reales del Sheets de GLP (2026-12-01): VIN, OT, pedido, zona, cliente, entrada, salida.
+    const t = [
+      "LVTDB11B4VH519044\t210489\t145263897\t\tAUTOSHOP\t2026-11-19 7:36\t2026-11-19 16:07",
+      "LVTDB11B1VH520023\t198425\t160265143\tZONA DE INGRESO\tSATELITAL\t2026-12-01 9:15\t2026-12-01 14:30",
+      "LVTDB11B1VH520037\t198316\t161267527\tZONA DE INGRESO\tSATELITAL\t2026-12-01 0:11\t2026-12-01 14:29",
+      "LVTDB11B2VH519995\t198386\t161267293\tZONA DE INGRESO\tINTER NORTE\t\t2026-11-30 14:09",
+      "9BWBL6DF2VT305819\t\t\tREPUESTOS\tMANNUCCI DIESEL SAC - EURO\t2026-11-30 12:37\t2026-12-01 16:27",
+    ].join("\n");
+    const tabla = tablaDesdeTexto_(t);
+    expect(sugerirColumnas_(tabla)).toEqual({ titulos: -1, vin: 0, fe: 5, fs: 6 });
+
+    const r = filasDesdeTabla_(tabla, sugerirColumnas_(tabla));
+    // duraciones: 8:31, 5:15, 14:18, 27:50 → mediana (la de abajo) 8 h 31 min
+    expect(r.duracionMin).toBe(8 * 60 + 31);
+    const sinEntrada = r.filas.find(f => f.vin === "LVTDB11B2VH519995");
+    expect(sinEntrada).toMatchObject({ fe: "30/11/2026 05:38", fs: "30/11/2026 14:09", calc: ["fe"] });
+    expect(r.lineas[3]).toMatchObject({ estado: "calc", calc: { fe: "30/11/2026 05:38" } });
+    expect(r.filas.find(f => f.vin === "9BWBL6DF2VT305819")).toMatchObject({ fe: "30/11/2026 12:37", fs: "01/12/2026 16:27" });
+
+    // sin completar: queda vacía y avisa ERROR FECHA
+    const sin = filasDesdeTabla_(tabla, sugerirColumnas_(tabla), { completar: false });
+    expect(sin.filas.find(f => f.vin === "LVTDB11B2VH519995")).toMatchObject({ fe: "", fs: "30/11/2026 14:09" });
+    expect(sin.lineas[3].estado).toBe("warn");
+  });
+  it("las columnas elegidas a mano mandan", () => {
+    const tabla = tablaDesdeTexto_(`${V1}\t01/12/2026 08:00\t02/12/2026 10:00\t03/12/2026 09:00`);
+    const r = filasDesdeTabla_(tabla, { titulos: -1, vin: 0, fe: 2, fs: 3 });
+    expect(r.filas[0]).toMatchObject({ fe: "02/12/2026 10:00", fs: "03/12/2026 09:00" });
   });
   it("sin títulos, fechas como número de Excel", () => {
     const r = leerListaSimax_(`${V1}\t12345\t46357.5\t46358.25`);
