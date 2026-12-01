@@ -1,0 +1,194 @@
+/* =====================================================================
+   views/simax-admin.css — Admin → Robot SIMAX
+   (public/js/views/admin/simax.js). Usa statTile/dashGrid/dataTable de
+   components/dashboard.css; aquí solo va lo propio de la pestaña.
+   Colores solo con tokens (día/noche): --ok/--warn/--danger y sus *Bg.
+   ===================================================================== */
+
+.smx, .smxPanel, .smxDet { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.smx [hidden] { display: none !important; }
+.smx code { font-size: 12px; }
+
+/* tonos compartidos */
+.smx [data-tono] { --t: var(--muted); --tBg: var(--pillBg); }
+.smx [data-tono="ok"]   { --t: var(--ok);     --tBg: var(--okBg); }
+.smx [data-tono="warn"] { --t: var(--warn);   --tBg: var(--warnBg); }
+.smx [data-tono="bad"]  { --t: var(--danger); --tBg: var(--dangerBg); }
+.smx [data-tono="info"] { --t: var(--tone-blue); --tBg: color-mix(in srgb, var(--tone-blue) 16%, transparent); }
+
+.smxBarra { display: flex; align-items: center; gap: 10px; }
+.smxLaptopSlot { flex: 1; min-width: 0; }
+.smxBarra button { width: auto; height: 36px; padding: 0 12px; }
+.smxLaptop { display: inline-flex; align-items: center; gap: 7px; font-size: var(--fs-sm); color: var(--muted); flex-wrap: wrap; }
+.smxLaptop i { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+.smxLaptop[data-tono="ok"] { color: var(--text); }
+.smxLaptop[data-tono="ok"] i { background: var(--ok); box-shadow: 0 0 0 3px var(--okBg); }
+
+.smxAviso {
+  padding: 10px 14px; border-radius: var(--radiusSm); font-size: var(--fs-sm); line-height: 1.45;
+  background: var(--warnBg); border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+}
+.smxAviso[data-tono="bad"] { background: var(--dangerBg); border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
+.smxAvisos:empty { display: none; }
+
+.smxSec {
+  background: var(--grad-surface, var(--surface));
+  border: 1px solid var(--surfaceLine);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  min-width: 0;
+}
+.smxSec h4 { margin: 0 0 10px; font-size: var(--fs-lg); font-weight: var(--fw-extrabold); }
+.smxSec h4 .small { font-weight: var(--fw-bold); margin-left: 6px; }
+
+.smxPill {
+  display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; white-space: nowrap;
+  font-size: 12px; font-weight: var(--fw-extrabold); background: var(--tBg); color: var(--t);
+}
+
+/* ── En curso ───────────────────────────────────────────────────────── */
+.smxVivo { border-color: color-mix(in srgb, var(--t) 45%, var(--surfaceLine)); }
+.smxVivoHead { display: flex; align-items: center; gap: 12px; }
+.smxVivoTit { flex: 1; min-width: 0; }
+.smxVivoTit h4 { margin: 0; }
+.smxLatido { width: 12px; height: 12px; border-radius: 50%; background: var(--t); flex-shrink: 0; animation: liveDot 1.6s ease-in-out infinite; }
+.smxVivoHead button { width: auto; height: 38px; padding: 0 14px; flex-shrink: 0; }
+.smxBtnPeligro { background: var(--dangerBg); border-color: var(--danger); color: var(--danger); }
+.smxMensaje { margin: 12px 0 0; font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: 1.35; overflow-wrap: anywhere; }
+
+.smxBarraAv { margin-top: 12px; height: 10px; border-radius: 999px; background: var(--pillBg); overflow: hidden; }
+.smxBarraAv i { display: block; height: 100%; border-radius: inherit; background: var(--t); transition: width var(--dur-slower, .6s) var(--ease-out, ease-out); }
+.smxBarraTxt { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; font-size: var(--fs-sm); color: var(--muted); }
+.smxBarraTxt b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+.smxOrigenes { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; counter-reset: o; }
+.smxOrigenes li {
+  counter-increment: o; display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px; font-size: var(--fs-xs); font-weight: var(--fw-bold);
+  background: var(--pillBg); color: var(--muted); border: 1px solid transparent;
+}
+.smxOrigenes li::before { content: counter(o); font-weight: var(--fw-black); opacity: .7; }
+.smxOrigenes li[data-k="hecho"] { background: var(--okBg); color: var(--ok); }
+.smxOrigenes li[data-k="hecho"]::before { content: "✓"; }
+.smxOrigenes li[data-k="actual"] { color: var(--text); border-color: var(--t); background: var(--tBg); }
+.smxOrigenes small { font-weight: var(--fw-bold); color: var(--muted); }
+
+.smxDatos { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px 16px; margin: 14px 0 0; }
+.smxDatos dt { font-size: var(--fs-2xs); text-transform: uppercase; letter-spacing: .5px; color: var(--muted); font-weight: var(--fw-extrabold); }
+.smxDatos dd { margin: 2px 0 0; font-weight: var(--fw-bold); overflow-wrap: anywhere; }
+.smxNota { margin: 12px 0 0; padding: 8px 12px; border-radius: var(--radiusSm); background: var(--pillBg); font-size: var(--fs-sm); line-height: 1.4; }
+
+.smxEventos { margin-top: 12px; }
+.smxEventos summary { cursor: pointer; font-weight: var(--fw-extrabold); font-size: var(--fs-sm); }
+.smxEventos ol { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 320px; overflow-y: auto; }
+.smxEventos li { display: grid; grid-template-columns: auto 1fr; gap: 10px; font-size: var(--fs-sm); }
+.smxEventos time { color: var(--muted); font-variant-numeric: tabular-nums; }
+.smxEventos span { overflow-wrap: anywhere; }
+
+.smxRecien { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border-color: color-mix(in srgb, var(--t) 45%, var(--surfaceLine)); background: var(--tBg); }
+.smxRecien > div { flex: 1; min-width: 180px; }
+.smxRecien h4 { margin: 0; }
+.smxRecien button { width: auto; height: 38px; }
+.smxCerrarRecien { padding: 0 10px; background: transparent; border-color: transparent; color: var(--muted); }
+
+/* ── Formulario ─────────────────────────────────────────────────────── */
+.smxOpciones { display: flex; flex-wrap: wrap; gap: 10px 20px; }
+.smxOpciones > div { display: flex; flex-direction: column; gap: 4px; }
+.smxEtq { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--muted); }
+.smxSeg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--pillBg); border: 1px solid var(--surfaceLine); }
+.smxSeg button {
+  width: auto; height: auto; min-height: 36px; margin: 0; padding: 4px 16px;
+  border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: var(--fs-sm);
+}
+.smxSeg button.is-on { background: var(--btnBg); color: var(--btnText); }
+.smxAyuda { margin: 10px 0 12px; font-size: var(--fs-sm); color: var(--muted); line-height: 1.45; }
+
+.smxTexto {
+  width: 100%; box-sizing: border-box; min-height: 130px; resize: vertical; margin-top: 4px;
+  padding: 10px 12px; border-radius: var(--radiusSm); border: 1px solid var(--surfaceLine);
+  background: var(--surface2); color: var(--text);
+  font: 13px/1.5 var(--font-mono, ui-monospace, Consolas, monospace); tab-size: 22;
+}
+.smxTexto:focus { outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 1px; }
+.smxFilaBtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.smxFilaBtns > * { width: auto; height: 38px; padding: 0 14px; }
+.smxArchivo { display: inline-flex; align-items: center; gap: 6px; border-radius: var(--radiusSm); border: var(--border-w-md) solid var(--pillLine); cursor: pointer; font-size: var(--fs-md); font-weight: var(--fw-extrabold); }
+
+.smxPrevia:not(:empty) { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.smxResumenLista { display: flex; flex-wrap: wrap; gap: 6px; }
+.smxProblemas { margin: 0; padding: 8px 12px 8px 28px; border-radius: var(--radiusSm); font-size: var(--fs-sm); line-height: 1.45; }
+.smxProblemas.is-bad { background: var(--dangerBg); }
+.smxProblemas.is-warn { background: var(--warnBg); }
+.smxExtra:not(:empty) { margin-top: 12px; }
+.smxExtra select, .smxExtra input { max-width: 260px; height: 40px; }
+
+.smxEnviarFila { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+.smxEnviarMsg { color: var(--muted); flex: 1; min-width: 160px; }
+.smxEnviar { width: auto; min-width: 200px; }
+.smxEnviar.smxBtnReal { background: var(--warnBg); border-color: var(--warn); color: var(--warn); }
+
+.smxTabla td, .smxTabla th { padding: 7px 10px; vertical-align: top; }
+.smxVin { font-family: var(--font-mono, ui-monospace, Consolas, monospace); white-space: nowrap; }
+
+/* ── Historial ──────────────────────────────────────────────────────── */
+.smxHist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.smxHist li + li { border-top: 1px solid var(--surfaceLine); }
+.smxHistFila {
+  width: 100%; height: auto; min-height: 52px; padding: 8px 4px; gap: 10px 12px; justify-content: flex-start;
+  display: grid; grid-template-columns: 92px minmax(120px, auto) auto 1fr auto; align-items: center;
+  background: transparent; border: 0; border-radius: 8px; color: var(--text); text-align: left; white-space: normal;
+  font-weight: var(--fw-bold); font-size: var(--fs-sm);
+}
+.smxHistFila:hover { background: var(--pillBg); filter: none; }
+.smxHistFecha { color: var(--muted); font-variant-numeric: tabular-nums; }
+.smxHistRes { color: var(--muted); font-weight: 600; overflow-wrap: anywhere; }
+.smxHistFila .icn { color: var(--muted); }
+
+/* ── Reporte ────────────────────────────────────────────────────────── */
+.smxDetHead { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.smxDetHead .adminBackBtn { width: auto; }
+.smxDetTit { flex: 1; min-width: 200px; }
+.smxDetTit h4 { margin: 0 0 4px; font-size: var(--fs-2xl); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.smxDetBtns { display: flex; gap: 8px; flex-wrap: wrap; }
+.smxDetBtns button { width: auto; height: 38px; }
+
+.smxKpis { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.smxTile[data-tono] .statTile__value { color: var(--t); }
+
+.smxTabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--surfaceLine); margin: -4px 0 10px; }
+.smxTab {
+  width: auto; height: auto; padding: 8px 12px; margin-bottom: -1px; border-radius: 8px 8px 0 0;
+  background: transparent; border: 0; border-bottom: 2px solid transparent; color: var(--muted); font-size: var(--fs-sm);
+}
+.smxTab small { font-weight: var(--fw-bold); opacity: .75; }
+.smxTab.is-on { color: var(--text); border-bottom-color: var(--accent); }
+.smxHojaAyuda { margin: 0 0 10px; line-height: 1.4; }
+.smxHerr { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+.smxFiltros { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; }
+.smxChip {
+  width: auto; height: 32px; padding: 0 12px; border-radius: 999px; font-size: var(--fs-xs);
+  background: var(--pillBg); border: 1px solid var(--pillLine); color: var(--text);
+}
+.smxChip b { margin-left: 4px; color: var(--t, var(--muted)); }
+.smxChip.is-on { background: var(--tBg, var(--btnBg)); border-color: var(--t, var(--btnText)); }
+.smxChip:not([data-tono]).is-on { background: var(--btnBg); color: var(--btnText); }
+.smxBusca { width: 260px; max-width: 100%; height: 38px; }
+
+.smxTablaWrap { max-height: 560px; overflow-y: auto; }
+.smxTablaRep th { position: sticky; top: 0; background: var(--surface); z-index: 1; white-space: nowrap; }
+.smxTablaRep tr[data-tono="bad"] td { background: color-mix(in srgb, var(--danger) 6%, transparent); }
+.smxTablaRep tr[data-tono="warn"] td { background: color-mix(in srgb, var(--warn) 6%, transparent); }
+.smxTablaRep td { min-width: 70px; }
+.smxTablaRep td.smxObs { min-width: 220px; max-width: 360px; }
+
+@media (max-width: 640px) {
+  .smxHistFila { grid-template-columns: 1fr auto; }
+  .smxHistFecha { grid-column: 1 / -1; font-size: var(--fs-xs); }
+  .smxHistTipo { grid-column: 1; }
+  .smxHistRes { grid-column: 1 / -1; }
+  .smxHistFila .icn { display: none; }
+  .smxVivoHead { flex-wrap: wrap; }
+  .smxEnviar { width: 100%; }
+  .smxBusca { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .smxLatido { animation: none; } }

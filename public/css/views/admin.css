@@ -36,7 +36,8 @@
 .adminDetailIcon[data-section="vins"],
 .adminDetailIcon[data-section="ots"],
 .adminDetailIcon[data-section="reasignar"],
-.adminDetailIcon[data-section="calibraciones"] { --tone: var(--tone-green); }
+.adminDetailIcon[data-section="calibraciones"],
+.adminDetailIcon[data-section="simax"] { --tone: var(--tone-green); }
 .adminDetailIcon[data-section="impresiones"],
 .adminDetailIcon[data-section="incidencias"] { --tone: var(--tone-amber); }
 .adminDetailIcon[data-section="config"],
