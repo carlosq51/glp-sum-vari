@@ -45,6 +45,25 @@ describe("leerListaSimax_", () => {
     const r = leerListaSimax_(`${V1.toLowerCase()}   1/12/2026 8:00   2/12/2026 10:00`);
     expect(r.filas[0]).toMatchObject({ vin: V1, fe: "01/12/2026 08:00", fs: "02/12/2026 10:00" });
   });
+  it("sin títulos y con columnas extra entre el VIN y las fechas (lista real)", () => {
+    const t = [
+      "LVTDB11B6VH518963\t210442\t145264080\t\tGACSA\t2026-11-18 17:15\t2026-11-19 8:39",
+      "LVTDB11B4VH519044\t210489\t145263897\t\tAUTOSHOP\t2026-11-19 7:36\t2026-11-19 16:07",
+      "9BWBL6DF2VT305819\t210500\t145260000\t\tVW\t\t",
+    ].join("\n");
+    const r = leerListaSimax_(t);
+    expect(r.problemas).toEqual([]);
+    expect(r.filas.slice(0, 2)).toEqual([
+      { vin: "LVTDB11B6VH518963", fe: "18/11/2026 17:15", fs: "19/11/2026 08:39", linea: 1 },
+      { vin: V1, fe: "19/11/2026 07:36", fs: "19/11/2026 16:07", linea: 2 },
+    ]);
+    expect(r.filas[2]).toMatchObject({ vin: "9BWBL6DF2VT305819", fe: "", fs: "" });
+    expect(r.avisos.map(a => a.linea)).toEqual([3]);
+  });
+  it("sin títulos, fechas como número de Excel", () => {
+    const r = leerListaSimax_(`${V1}\t12345\t46357.5\t46358.25`);
+    expect(r.filas[0]).toMatchObject({ fe: "01/12/2026 12:00", fs: "02/12/2026 06:00" });
+  });
   it("repetidos, VIN inválido, fecha que no se entiende y fecha vacía", () => {
     const t = [
       "VIN\tFECHA_ENTRADA\tFECHA_SALIDA",
