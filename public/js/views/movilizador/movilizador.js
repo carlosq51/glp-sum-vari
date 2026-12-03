@@ -1135,7 +1135,9 @@ function showPendientesQrCard_(vin) {
   if (ubicEl) ubicEl.innerHTML = ubicCorta_(found?.ubicacion)
     ? `<span class="movUbicSrc">ESUM</span>${escapeHtml(ubicCorta_(found.ubicacion))}` : "";
   const gpsEl = document.getElementById("movPendientesQrGps");
-  if (gpsEl) gpsEl.innerHTML = gpsHtml_(vinClean);
+  // Con el día de pedido al lado: al buscar carros en el patio importa saber
+  // de qué lista es, no solo dónde dice ESUM que está.
+  if (gpsEl) gpsEl.innerHTML = gpsHtml_(vinClean) + (found ? pedidoHtml_(found.fecha) : "");
   cargarGps_([vinClean]).catch(() => {});
   if (msgEl) msgEl.textContent = found
     ? (found.observacion?.texto ? `Nota: ${found.observacion.texto}` : "")
@@ -1426,8 +1428,10 @@ async function refreshAll_({ fresh = false } = {}) {
     ]);
     if (!j?.ok) throw new Error(j?.error || "Error cargando estado");
 
+    if (jPend?.ok) setCapturar_(jPend.capturar || []);
     renderPendientesRegistrar_(jPend?.sin_registrar || []);
     saveListaCache_(jPend?.sin_registrar || []);
+    drenarEscaneos_().catch(() => {});
     hideCacheBanner_();
     updateGuardarBtn_(new Date().toISOString());
     renderList0_(j.list0 || []);
@@ -1616,6 +1620,7 @@ async function openMovQr_(target) {
       msgEl: msg,
       onDecoded: async (code) => {
         const tgt = movQrTarget_;
+        registrarEscaneo_(code, tgt).catch(() => {});
         await closeMovQr_();
         if (tgt === "salida") {
           const salidaInp = document.getElementById("movSalidaVinSearch");
@@ -1755,6 +1760,94 @@ async function closeMovQr_() {
   if (!modal) return;
   modal.classList.remove("show");
   modal.style.display = "none";
+}
+
+// ─── Registro de escaneos (Admin → Movilizador) ─────────────────────────
+//
+// Cada VIN leído con la cámara se manda a /api/movilizador/escaneo: el ADMIN
+// cuenta cuántos carros escanea el movilizador por día. Si el VIN es de una
+// fecha que el ADMIN ocultó (carros sin kit), además se manda la posición del
+// celular, para saber dónde quedó ese carro cuando se pueda convertir.
+//
+// Nada de esto se ve en pantalla: ni mensajes, ni pedido de permiso de
+// ubicación (solo se lee el GPS si el permiso ya estaba dado). Sin señal se
+// guarda en el celular y se sube después.
+
+const ESCANEOS_KEY = "glp_mov_escaneos_q";
+const CAPTURAR_KEY = "glp_mov_lista_aux";
+const ESCANEOS_MAX = 500;
+const TIPO_ESCANEO = { pendientes: "LISTA", entrada: "INGRESO", salida: "SALIDA" };
+
+/** VINs de fechas ocultas aún por traer (los manda /pendientes). */
+let _capturar = new Set();
+try { _capturar = new Set(JSON.parse(localStorage.getItem(CAPTURAR_KEY) || "[]")); } catch { /* sin storage */ }
+
+function setCapturar_(vins) {
+  _capturar = new Set(vins);
+  // Guardado aparte de la lista: sin señal el celular tiene que seguir sabiendo.
+  try { localStorage.setItem(CAPTURAR_KEY, JSON.stringify([..._capturar])); } catch { /* sin storage */ }
+}
+
+function escaneosCola_() {
+  try { return JSON.parse(localStorage.getItem(ESCANEOS_KEY) || "[]"); } catch { return []; }
+}
+function escaneosGuardar_(q) {
+  try { localStorage.setItem(ESCANEOS_KEY, JSON.stringify(q.slice(-ESCANEOS_MAX))); } catch { /* sin storage */ }
+}
+
+/** Posición del celular solo si el permiso ya está dado; null si no. Nunca pregunta. */
+async function posicionSilenciosa_() {
+  try {
+    if (!navigator.geolocation || !navigator.permissions?.query) return null;
+    const p = await navigator.permissions.query({ name: "geolocation" });
+    if (p.state !== "granted") return null;
+    const pos = await capturarPosicion_(null, 2);
+    return { lat: pos.lat, lng: pos.lng, acc: pos.acc };
+  } catch {
+    return null;
+  }
+}
+
+async function registrarEscaneo_(code, target) {
+  const vin = String(code || "").trim().toUpperCase();
+  if (vin.length < 7) return;
+  const item = {
+    vin, tipo: TIPO_ESCANEO[target] || "LISTA", at: new Date().toISOString(),
+    usuario: getMovNombre_(), email: getEmail(),
+  };
+  if (_capturar.has(vin)) {
+    const pos = await posicionSilenciosa_();
+    if (pos) Object.assign(item, pos);
+  }
+  escaneosGuardar_([...escaneosCola_(), item]);
+  drenarEscaneos_().catch(() => {});
+}
+
+let _drenandoEscaneos = false;
+async function drenarEscaneos_() {
+  if (_drenandoEscaneos || navigator.onLine === false) return;
+  _drenandoEscaneos = true;
+  try {
+    for (;;) {
+      const q = escaneosCola_();
+      if (!q.length) return;
+      const it = q[0];
+      try {
+        const j = await postJSON("/api/movilizador/escaneo", it);
+        // Error del servidor por un dato malo: se descarta para no trabar la cola.
+        if (!j?.ok && !(j?._statusCode >= 400 && j?._statusCode < 500)) return;
+      } catch {
+        return; // sin red: queda para el próximo intento
+      }
+      escaneosGuardar_(escaneosCola_().filter(x => !(x.vin === it.vin && x.at === it.at)));
+    }
+  } finally {
+    _drenandoEscaneos = false;
+  }
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("online", () => { drenarEscaneos_().catch(() => {}); });
 }
 
 // ─── GPS + Registro (dentro de GLP, sin la app externa) ──────────────────

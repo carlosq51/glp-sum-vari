@@ -37,7 +37,8 @@
 .adminDetailIcon[data-section="ots"],
 .adminDetailIcon[data-section="reasignar"],
 .adminDetailIcon[data-section="calibraciones"],
-.adminDetailIcon[data-section="simax"] { --tone: var(--tone-green); }
+.adminDetailIcon[data-section="simax"],
+.adminDetailIcon[data-section="movilizador"] { --tone: var(--tone-green); }
 .adminDetailIcon[data-section="impresiones"],
 .adminDetailIcon[data-section="incidencias"] { --tone: var(--tone-amber); }
 .adminDetailIcon[data-section="config"],
@@ -239,7 +240,7 @@
   height: var(--h-btn-sm, 34px);
   padding: 0 14px;
   font-size: var(--fs-sm, 13px);
-  font-weight: var(--fw-bold, 700);
+  font-weight: var(--fw-bold);
   border-radius: var(--radiusSm);
   border: var(--border-w-md) solid var(--btnLine);
   background: var(--grad-btn);
@@ -525,7 +526,7 @@
   flex-direction: column;
   gap: 4px;
   font-size: var(--fs-sm, 13px);
-  font-weight: var(--fw-bold, 700);
+  font-weight: var(--fw-bold);
   color: var(--muted);
 }
 
@@ -557,7 +558,7 @@
 /* ── Module checkbox group ── */
 .adminLabelText {
   font-size: var(--fs-sm, 13px);
-  font-weight: var(--fw-bold, 700);
+  font-weight: var(--fw-bold);
   color: var(--muted);
 }
 
@@ -800,7 +801,7 @@
   border-radius: 20px;
   background: var(--pillBg);
   border: var(--border-w) solid var(--surfaceLine);
-  font-size: var(--fs-xs, 12px);
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 .invResumenChip strong { color: var(--text); }
@@ -823,9 +824,9 @@
 }
 .invContador strong {
   color: var(--text);
-  font-size: var(--fs-md, 15px);
+  font-size: var(--fs-md);
 }
-.invContadorSub { font-size: var(--fs-xs, 12px); }
+.invContadorSub { font-size: var(--fs-xs); }
 
 /* Filas agrupadas (mismo ítem repetido = una sola fila totalizada) */
 .invGrupoN {
@@ -834,7 +835,7 @@
   border-radius: 10px;
   background: var(--pillBg);
   border: var(--border-w) solid var(--surfaceLine);
-  font-size: var(--fs-xs, 12px);
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 .invGrupoToggle {
@@ -854,7 +855,7 @@
 .invSubCell { padding-left: 22px; color: var(--muted); }
 .invEstadoN {
   margin-left: 3px;
-  font-size: var(--fs-xs, 12px);
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 
@@ -873,7 +874,7 @@
   border-radius: 16px;
   background: var(--pillBg);
   border: var(--border-w) solid var(--surfaceLine);
-  font-size: var(--fs-xs, 12px);
+  font-size: var(--fs-xs);
 }
 .invKitChipDel {
   border: none;
@@ -925,7 +926,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-weight: var(--fw-bold, 700);
+  font-weight: var(--fw-bold);
   font-size: var(--fs-sm, 13px);
   letter-spacing: .4px;
   color: var(--text);
@@ -970,7 +971,7 @@
 .invSearchItem:hover { background: var(--glass); }
 .invSearchCat {
   font-size: var(--fs-xs, 11px);
-  font-weight: var(--fw-bold, 700);
+  font-weight: var(--fw-bold);
   color: var(--muted);
   background: var(--pillBg);
   border-radius: 8px;
@@ -979,7 +980,7 @@
 }
 .invSearchEmpty {
   padding: 8px 10px;
-  font-size: var(--fs-xs, 12px);
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 /* Fila "Crear …" cuando no hay coincidencias en el buscador */
@@ -995,7 +996,7 @@
 }
 .invSearchCreate:hover { background: var(--glass); }
 .invSearchCreate .icn { flex-shrink: 0; }
-.invSearchCreate strong { font-weight: var(--fw-bold, 700); }
+.invSearchCreate strong { font-weight: var(--fw-bold); }
 
 /* Modal grande de la hoja del técnico */
 .invTecModalBox {
@@ -1036,7 +1037,7 @@
   padding: 8px 10px;
 }
 .invBusqHead {
-  font-size: var(--fs-xs, 12px);
+  font-size: var(--fs-xs);
   font-weight: var(--fw-bold, 600);
   color: var(--muted);
   margin-bottom: 6px;
@@ -1071,7 +1072,7 @@
   border: var(--border-w) solid var(--surfaceLine);
   background: var(--glass);
   color: var(--muted);
-  font-size: var(--fs-xs, 12px);
+  font-size: var(--fs-xs);
   font-weight: var(--fw-bold, 600);
   cursor: pointer;
   white-space: nowrap;
@@ -1109,8 +1110,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: var(--fs-xs, 12px);
-  font-weight: var(--fw-bold, 700);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
   letter-spacing: .4px;
   color: var(--muted);
   margin-bottom: 6px;
@@ -1178,4 +1179,19 @@
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+/* ── Admin → Movilizador (public/js/views/admin/movilizador.js) ───────── */
+.amvSec { margin: 18px 0 6px; }
+.amvSecTit { margin: 0 0 2px; font-size: var(--fs-md); font-weight: var(--fw-bold); color: var(--text); }
+.amvSecSub { margin: 0 0 8px; font-size: var(--fs-xs); color: var(--muted); }
+.amvMuted { font-size: var(--fs-xs); color: var(--muted); }
+.amvNum { font-size: var(--fs-md); font-variant-numeric: tabular-nums; }
+.amvTabla td { vertical-align: top; }
+.amvTabla a { color: var(--text); text-decoration: underline; white-space: nowrap; }
+.amvFilaOculta td { opacity: .75; }
+.amvAviso {
+  margin: 10px 0; padding: 10px 14px; border-radius: var(--radiusSm);
+  font-size: var(--fs-sm); line-height: 1.45; color: var(--text);
+  background: var(--warnBg); border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
 }

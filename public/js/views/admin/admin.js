@@ -16,6 +16,7 @@ import { escapeHtml as escHtml } from "../../core/format.js";
 import { renderInventarioTab } from "./inventario.js";
 import { renderCalibracionesTab } from "./calibraciones.js";
 import { renderSimaxTab } from "./simax.js";
+import { renderMovilizadorTab } from "./movilizador.js";
 import { renderColaImpresion } from "../informe/cola-impresion.js";
 
 // ─── Scanners para QR en Admin ────────────────────────────────────────
@@ -48,6 +49,7 @@ const SECTION_META = {
   reasignar:   { icon: "refresh",       label: "Reasignar",      desc: "Cambiar el técnico de una OT" },
   calibraciones: { icon: "timer",       label: "Calibraciones",  desc: "Tiempos de la laptop STAG y tiempo muerto" },
   simax:       { icon: "bot",           label: "Robot SIMAX",    desc: "Mandar la lista, ver cómo va y el reporte" },
+  movilizador: { icon: "truck",         label: "Movilizador",    desc: "Ocultar días de la lista y ver sus escaneos" },
   config:      { icon: "settings",      label: "Configuración",  desc: "Horarios, metas y parámetros" },
   notif:       { icon: "bell",          label: "Notificaciones", desc: "Probar el aviso en el celular" },
 };
@@ -71,7 +73,7 @@ const SECTION_GROUPS = [
     secciones: ["usuarios", "inventario"] },
   { id: "trabajo", icon: "wrench",        titulo: "Vehículos y trabajo",
     sub: "Los carros, sus órdenes y quién las atiende",
-    secciones: ["vins", "ots", "reasignar", "calibraciones", "simax"] },
+    secciones: ["vins", "ots", "reasignar", "calibraciones", "simax", "movilizador"] },
   { id: "papeles", icon: "clipboardList", titulo: "Papeles e incidencias",
     sub: "Informes para imprimir y fallas reportadas",
     secciones: ["impresiones", "incidencias"] },
@@ -596,6 +598,13 @@ async function loadTab() {
   if (S.tab === "simax") {
     $id("adminToolbar") && ($id("adminToolbar").style.display = "none");
     await renderSimaxTab(wrap);
+    return;
+  }
+
+  // ─── Tab Movilizador ──────────────────────────────────────────────
+  if (S.tab === "movilizador") {
+    $id("adminToolbar") && ($id("adminToolbar").style.display = "none");
+    await renderMovilizadorTab(wrap);
     return;
   }
 

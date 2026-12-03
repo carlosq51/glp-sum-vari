@@ -5,7 +5,7 @@ import { emitEvent_ } from "../lib/events.js";
 import { getConfig_ } from "../lib/config.js";
 import { cachedByTopics_ } from "../lib/poll-cache.js";
 import { ttlConRealtime_ } from "../lib/realtime.js";
-import { usuariosPorIds_ } from "../lib/authz.js";
+import { usuariosPorIds_, getUsuarioByEmail_, requireRol_ } from "../lib/authz.js";
 import { gpsDeVins_, normVin_, registrarGps_, zonasApp_ } from "../lib/gps.js";
 import { zonasActuales } from "../lib/esum.js";
 
@@ -664,7 +664,7 @@ router.get("/api/movilizador/pendientes", async (req, res) => {
     const listaRows = listaResp.ok ? await listaResp.json() : [];
 
     const vinsLista = [...new Set((listaRows || []).map(r => r.vin).filter(Boolean))];
-    if (!vinsLista.length) return { ok: true, sin_registrar: [] };
+    if (!vinsLista.length) return { ok: true, sin_registrar: [], capturar: [] };
 
     const inList = vinsLista.map(v => `"${v}"`).join(",");
     const [trasResp, vinsResp, woResp] = await Promise.all([
@@ -683,7 +683,16 @@ router.get("/api/movilizador/pendientes", async (req, res) => {
     const registrado = new Set((trasRows || []).map(t => t.vin));
     (woRows || []).forEach(w => { if (w.vin) registrado.add(w.vin); });
     const ubicMap    = new Map((vinsRows || []).map(v => [v.vin, v.ultima_ubicacion || ""]));
-    const pendientes = (listaRows || []).filter(r => !registrado.has(r.vin));
+    // Días que el ADMIN ocultó (carros sin kit, migración 018): no se le
+    // muestran al movilizador. Sus VINs viajan aparte en `capturar` para que
+    // el celular, si escanea uno, mande su GPS por detrás (ver /escaneo).
+    const ocultas = await fechasOcultas_();
+    const capturar = [];
+    const pendientes = (listaRows || []).filter(r => {
+      if (registrado.has(r.vin)) return false;
+      if (ocultas.has(String(r.fecha_asignacion || "").slice(0, 10))) { capturar.push(r.vin); return false; }
+      return true;
+    });
     const obsMap = await leerObservaciones_(pendientes.map(r => r.vin));
     const sin_registrar = pendientes.map(r => {
       const o = obsMap.get(r.vin);
@@ -692,7 +701,7 @@ router.get("/api/movilizador/pendientes", async (req, res) => {
         observacion: o ? { texto: o.texto, por: o.actualizado_por, at: o.actualizado_at } : null,
       };
     });
-    return { ok: true, sin_registrar };
+    return { ok: true, sin_registrar, capturar };
       }, { bypass: req.query.fresh === "1" });
     return res.json(payload);
   } catch (e) {
@@ -762,6 +771,247 @@ router.post("/api/movilizador/observacion", async (req, res) => {
     return res.json({ ok: true, observacion: texto ? { texto, por: usuario, at } : null });
   } catch (e) {
     console.error("[MOV_OBSERVACION]", e);
+    return res.status(500).json({ ok: false, error: String(e.message || e) });
+  }
+});
+
+// ─── Fechas ocultas y escaneos (migración 018) ────────────────────────
+//
+// El ADMIN oculta días enteros de la lista (carros que llegaron sin kit y no
+// se pueden convertir). El movilizador no los ve; si escanea uno de esos
+// carros, su celular manda por detrás dónde estaba, sin avisarle. Además cada
+// escaneo con la cámara queda registrado para contar cuántos hace por día.
+// Todo eso solo lo ve ADMIN (Admin → Movilizador).
+
+const OCULTAS_TTL_MS = 60_000;
+let _ocultas = null; // { set, rows, at }
+
+/** Las filas de movilizador_fechas_ocultas (cache 60 s). [] si la tabla no existe. */
+async function leerOcultas_({ fresh = false } = {}) {
+  if (!fresh && _ocultas && Date.now() - _ocultas.at < OCULTAS_TTL_MS) return _ocultas;
+  let rows = [];
+  let falta = false;
+  try {
+    const r = await fetch(
+      `${process.env.SUPABASE_URL}/rest/v1/movilizador_fechas_ocultas?select=fecha_lista,motivo,ocultado_por,created_at&order=fecha_lista.asc`,
+      { headers: supabaseServiceHeaders_() }
+    );
+    if (r.ok) rows = (await r.json()) || [];
+    else falta = r.status === 404 || /PGRST205|does not exist/i.test(await r.text().catch(() => ""));
+  } catch (_) { /* sin red: se sigue sin ocultar nada */ }
+  _ocultas = { set: new Set(rows.map(o => String(o.fecha_lista).slice(0, 10))), rows, falta, at: Date.now() };
+  return _ocultas;
+}
+
+async function fechasOcultas_() {
+  return (await leerOcultas_()).set;
+}
+
+/** "YYYY-MM-DD" del día en Lima (UTC-5 todo el año). */
+const diaLima_ = iso => new Date(Date.parse(iso) - 5 * 3600_000).toISOString().slice(0, 10);
+
+const TIPOS_ESCANEO = new Set(["LISTA", "INGRESO", "SALIDA"]);
+const num_ = v => (v == null || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
+
+// POST /api/movilizador/escaneo
+// body: { email, usuario, vin, tipo, at, lat?, lng?, acc? }
+//
+// Lo manda el celular cada vez que lee un VIN con la cámara (o más tarde, si
+// estaba sin señal). La posición solo llega si el VIN era de una fecha oculta,
+// y solo se guarda si el servidor confirma que lo es. Responde siempre ok:
+// el movilizador no tiene que notar nada.
+router.post("/api/movilizador/escaneo", async (req, res) => {
+  try {
+    const b = req.body || {};
+    const vin = normVin_(b.vin);
+    const tipo = String(b.tipo || "").toUpperCase();
+    if (!vin || !TIPOS_ESCANEO.has(tipo)) return res.status(400).json({ ok: false, error: "Falta vin o tipo" });
+    const atMs = Date.parse(b.at || "");
+    // Una hora absurda (celular con fecha mal) se cambia por la de llegada.
+    const at = Number.isFinite(atMs) && Math.abs(Date.now() - atMs) < 7 * 86400_000
+      ? new Date(atMs).toISOString() : new Date().toISOString();
+
+    const u = await getUsuarioByEmail_(b.email);
+    const quien = u?.nombre || String(b.usuario || "").trim();
+
+    const SUPABASE_URL = process.env.SUPABASE_URL;
+    const ldResp = await fetch(
+      `${SUPABASE_URL}/rest/v1/lista_diaria_activa?vin=eq.${encodeURIComponent(vin)}&select=fecha_asignacion`,
+      { headers: supabaseHeaders_() }
+    ).catch(() => null);
+    const ld = ldResp?.ok ? (await ldResp.json())?.[0] : null;
+    const fechaLista = ld?.fecha_asignacion ? String(ld.fecha_asignacion).slice(0, 10) : null;
+    const oculto = !!fechaLista && (await fechasOcultas_()).has(fechaLista);
+
+    const lat = oculto ? num_(b.lat) : null;
+    const lng = oculto ? num_(b.lng) : null;
+    const fila = {
+      vin, tipo, escaneado_por: quien, escaneado_at: at,
+      en_lista: !!ld, oculto, fecha_lista: fechaLista,
+      latitud: lat, longitud: lng, precision_metros: oculto ? num_(b.acc) : null,
+    };
+    if (u?.id) fila.escaneado_por_user_id = u.id;
+
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/movilizador_escaneos?on_conflict=vin,escaneado_por,escaneado_at`, {
+      method: "POST",
+      headers: { ...supabaseServiceHeaders_(), "Prefer": "resolution=ignore-duplicates,return=minimal" },
+      body: JSON.stringify(fila),
+    });
+    if (!r.ok) console.error("[MOV_ESCANEO]", r.status, (await r.text().catch(() => "")).slice(0, 300));
+
+    // La posición también va a la app GPS, para que el carro aparezca ubicado
+    // cuando se vuelva a mostrar su fecha. Por detrás: el celular no espera.
+    if (oculto && lat != null && lng != null) {
+      registrarGps_(vin, { lat, lng, acc: num_(b.acc), usuario: quien })
+        .catch(e => console.warn("[MOV_ESCANEO_GPS]", vin, e.message));
+    }
+    return res.json({ ok: true });
+  } catch (e) {
+    console.error("[MOV_ESCANEO]", e);
+    // ok: true igual — el celular lo descarta en vez de reintentar sin fin.
+    return res.json({ ok: true });
+  }
+});
+
+// GET /api/admin/movilizador?dias=14  (solo ADMIN)
+//
+// Lo que muestra Admin → Movilizador: los días de la lista con cuántos carros
+// tienen y si están ocultos, los carros de días ocultos que se escanearon
+// (dónde y cuándo) y los escaneos por día y por persona.
+router.get("/api/admin/movilizador", requireRol_("ADMIN"), async (req, res) => {
+  try {
+    const dias = Math.min(Math.max(Number(req.query.dias) || 14, 1), 90);
+    const SUPABASE_URL = process.env.SUPABASE_URL;
+    const sh = supabaseServiceHeaders_();
+    const get_ = url => fetch(url, { headers: sh }).then(async r => (r.ok ? r.json() : [])).catch(() => []);
+    // PostgREST corta en 1000 filas por respuesta: los escaneos se piden por páginas.
+    const getTodo_ = async url => {
+      const out = [];
+      for (let off = 0; off < 20000; off += 1000) {
+        const filas = await get_(`${url}&limit=1000&offset=${off}`);
+        out.push(...filas);
+        if (filas.length < 1000) break;
+      }
+      return out;
+    };
+
+    const [ocu, listaRows, escRows, ocultosRows] = await Promise.all([
+      leerOcultas_({ fresh: true }),
+      get_(`${SUPABASE_URL}/rest/v1/lista_diaria_activa?select=vin,fecha_asignacion`),
+      getTodo_(`${SUPABASE_URL}/rest/v1/movilizador_escaneos?escaneado_at=gte.${fechaPeruMenosDias_(dias - 1)}T05:00:00Z` +
+        `&select=vin,tipo,escaneado_por,escaneado_at,oculto&order=escaneado_at.desc`),
+      get_(`${SUPABASE_URL}/rest/v1/movilizador_escaneos?oculto=eq.true` +
+        `&select=vin,escaneado_por,escaneado_at,fecha_lista,latitud,longitud,precision_metros&order=escaneado_at.desc&limit=1000`),
+    ]);
+
+    // Días de la lista. "Por traer" = sin registro de ingreso ni OT, igual que
+    // la Lista del día del movilizador.
+    const vins = [...new Set((listaRows || []).map(r => r.vin).filter(Boolean))];
+    const registrado = new Set();
+    for (let i = 0; i < vins.length; i += 150) {
+      const inList = vins.slice(i, i + 150).map(v => `"${v}"`).join(",");
+      const [t, w] = await Promise.all([
+        get_(`${SUPABASE_URL}/rest/v1/movilizador_traslados?vin=in.(${inList})&select=vin`),
+        get_(`${SUPABASE_URL}/rest/v1/work_orders?tipo_ot=eq.CONVERSION&vin=in.(${inList})&select=vin`),
+      ]);
+      for (const r of [...t, ...w]) if (r.vin) registrado.add(r.vin);
+    }
+    const porDia = new Map();
+    for (const r of listaRows || []) {
+      const f = String(r.fecha_asignacion || "").slice(0, 10);
+      if (!porDia.has(f)) porDia.set(f, { fecha: f, total: 0, por_traer: 0 });
+      const d = porDia.get(f);
+      d.total++;
+      if (!registrado.has(r.vin)) d.por_traer++;
+    }
+    const ocultaInfo = new Map(ocu.rows.map(o => [String(o.fecha_lista).slice(0, 10), o]));
+    for (const f of ocultaInfo.keys()) if (!porDia.has(f)) porDia.set(f, { fecha: f, total: 0, por_traer: 0 });
+    const listaDias = [...porDia.values()]
+      .map(d => {
+        const o = ocultaInfo.get(d.fecha);
+        return { ...d, oculta: !!o, motivo: o?.motivo || "", ocultado_por: o?.ocultado_por || "", ocultado_at: o?.created_at || null };
+      })
+      .sort((a, b) => b.fecha.localeCompare(a.fecha));
+
+    // Carros de días ocultos que alguien escaneó: el último escaneo de cada uno.
+    const fechaDeVin = new Map((listaRows || []).map(r => [r.vin, String(r.fecha_asignacion || "").slice(0, 10)]));
+    const vistos = new Map();
+    for (const e of ocultosRows || []) {
+      if (vistos.has(e.vin)) { vistos.get(e.vin).veces++; continue; }
+      vistos.set(e.vin, {
+        ...e, veces: 1,
+        sigue_oculto: ocu.set.has(fechaDeVin.get(e.vin) || ""),
+        ingresado: registrado.has(e.vin),
+      });
+    }
+
+    // Productividad: por día (Lima) y persona. "vins" = carros distintos, que
+    // es lo que cuenta; escanear dos veces el mismo no suma trabajo.
+    const prod = new Map();
+    for (const e of escRows || []) {
+      const k = `${diaLima_(e.escaneado_at)}|${e.escaneado_por || "—"}`;
+      if (!prod.has(k)) prod.set(k, { dia: diaLima_(e.escaneado_at), por: e.escaneado_por || "—", escaneos: 0, vins: new Set(), ocultos: 0, tipos: {}, primero: e.escaneado_at, ultimo: e.escaneado_at });
+      const p = prod.get(k);
+      p.escaneos++;
+      p.vins.add(e.vin);
+      if (e.oculto) p.ocultos++;
+      p.tipos[e.tipo] = (p.tipos[e.tipo] || 0) + 1;
+      if (e.escaneado_at < p.primero) p.primero = e.escaneado_at;
+      if (e.escaneado_at > p.ultimo) p.ultimo = e.escaneado_at;
+    }
+    const productividad = [...prod.values()]
+      .map(p => ({ ...p, vins: p.vins.size }))
+      .sort((a, b) => b.dia.localeCompare(a.dia) || b.vins - a.vins);
+
+    return res.json({
+      ok: true, dias,
+      tablaFalta: ocu.falta ? "Corre supabase/migrations/018_movilizador-ocultos-escaneos.sql en el SQL editor." : "",
+      listaDias,
+      ocultosEscaneados: [...vistos.values()],
+      productividad,
+    });
+  } catch (e) {
+    console.error("[ADMIN_MOVILIZADOR]", e);
+    return res.status(500).json({ ok: false, error: String(e.message || e) });
+  }
+});
+
+// POST /api/admin/movilizador/ocultar  body: { email, fecha, ocultar: bool, motivo }
+router.post("/api/admin/movilizador/ocultar", requireRol_("ADMIN"), async (req, res) => {
+  try {
+    const fecha = String(req.body?.fecha || "").trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return res.status(400).json({ ok: false, error: "Fecha inválida (AAAA-MM-DD)" });
+    const ocultar = req.body?.ocultar !== false;
+    const base = `${process.env.SUPABASE_URL}/rest/v1/movilizador_fechas_ocultas`;
+    const headers = supabaseServiceHeaders_();
+    let r;
+    if (ocultar) {
+      const u = await getUsuarioByEmail_(req.body?.email || req.get("x-user-email"));
+      const fila = { fecha_lista: fecha, motivo: String(req.body?.motivo || "").trim().slice(0, 200), ocultado_por: u?.nombre || "" };
+      if (u?.id) fila.ocultado_por_user_id = u.id;
+      r = await fetch(`${base}?on_conflict=fecha_lista`, {
+        method: "POST",
+        headers: { ...headers, "Prefer": "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify(fila),
+      });
+    } else {
+      r = await fetch(`${base}?fecha_lista=eq.${fecha}`, { method: "DELETE", headers });
+    }
+    if (!r.ok) {
+      const detail = await r.text().catch(() => "");
+      console.error("[ADMIN_MOV_OCULTAR]", r.status, detail);
+      const sinTabla = r.status === 404 || /PGRST205|does not exist/i.test(detail);
+      return res.status(502).json({
+        ok: false,
+        error: sinTabla ? "Falta correr la migración 018 en Supabase." : `No se pudo guardar (${r.status}).`,
+      });
+    }
+    _ocultas = null;
+    // Invalida /pendientes: la lista de los celulares cambia en el próximo poll.
+    emitEvent_("movilizador", { accion: ocultar ? "OCULTAR_FECHA" : "MOSTRAR_FECHA", fecha });
+    return res.json({ ok: true });
+  } catch (e) {
+    console.error("[ADMIN_MOV_OCULTAR]", e);
     return res.status(500).json({ ok: false, error: String(e.message || e) });
   }
 });
