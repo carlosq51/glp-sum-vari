@@ -194,9 +194,9 @@ let qcElapsedTimer_  = null;
 let qcResolveClose_  = null;
 
 const tipoMeta_ = {
-  LEVE:     { label: "Incidencia LEVE",     color: "#f59e0b" },
-  MODERADA: { label: "Incidencia MODERADA", color: "#f97316" },
-  CRITICA:  { label: "Incidencia CRITICA",  color: "#ef4444" },
+  LEVE:     { label: "Incidencia A · Bajo",   color: "#f59e0b" },
+  MODERADA: { label: "Incidencia B · Medio", color: "#f97316" },
+  CRITICA:  { label: "Incidencia C · Alto",  color: "#ef4444" },
 };
 
 const emojiChar_ = {

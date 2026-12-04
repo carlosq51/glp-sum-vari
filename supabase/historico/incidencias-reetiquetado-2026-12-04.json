@@ -1,0 +1,848 @@
+[
+ {
+  "id": "66f6b72b-b746-4819-a42a-7875f1f04695",
+  "fecha": "2026-11-05T16:36:28.322+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "e95c639f-6147-4421-832d-25cb42adf02d",
+  "fecha": "2026-11-10T16:37:37.374+00:00",
+  "antes": "LEVE",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "63c1929a-c243-4b95-8484-a4e5056328e1",
+  "fecha": "2026-11-10T16:39:00.461+00:00",
+  "antes": "CRITICA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "d0aeff3e-caed-4406-af88-e8deb2432a44",
+  "fecha": "2026-11-10T16:51:06.51+00:00",
+  "antes": "LEVE",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "79bd603c-2aef-41ed-a7f0-2d51f79114e9",
+  "fecha": "2026-11-10T21:12:09.63+00:00",
+  "antes": "MODERADA",
+  "despues": "CRITICA"
+ },
+ {
+  "id": "4d031eaf-4a08-4199-9d6e-1640556372ba",
+  "fecha": "2026-11-11T15:23:15.204+00:00",
+  "antes": "LEVE",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "36d0cedb-3772-4a91-922b-49e8b341c5f3",
+  "fecha": "2026-11-12T14:16:26.158+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "da17b6ce-436a-40c0-9c2a-8a967d919aaf",
+  "fecha": "2026-11-12T14:29:06.478+00:00",
+  "antes": "MODERADA",
+  "despues": "CRITICA"
+ },
+ {
+  "id": "b7a6a4e3-22ae-4508-8406-c92f862227c1",
+  "fecha": "2026-11-12T14:47:10.382+00:00",
+  "antes": "MODERADA",
+  "despues": "LEVE"
+ },
+ {
+  "id": "22e6ccee-ad31-4d4e-acc1-6953eebc3995",
+  "fecha": "2026-11-12T14:49:02.664+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "81370e4d-9c77-4015-b04a-a4108a8e64bb",
+  "fecha": "2026-11-12T14:52:35.87+00:00",
+  "antes": "MODERADA",
+  "despues": "LEVE"
+ },
+ {
+  "id": "b6f1d135-ecb9-4c1f-812e-42c1f50b32fe",
+  "fecha": "2026-11-12T16:40:39.134+00:00",
+  "antes": "MODERADA",
+  "despues": "CRITICA"
+ },
+ {
+  "id": "28713d3c-18d0-4c79-ac0b-9b438374913b",
+  "fecha": "2026-11-12T16:41:43.289+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "0430dc02-0f35-4d58-8d20-e563004ab68c",
+  "fecha": "2026-11-12T20:28:59.785+00:00",
+  "antes": "MODERADA",
+  "despues": "LEVE"
+ },
+ {
+  "id": "d25fc2cf-5738-48e3-a2b4-4fdc7165cfdf",
+  "fecha": "2026-11-12T21:09:08.326+00:00",
+  "antes": "LEVE",
+  "despues": "LEVE"
+ },
+ {
+  "id": "e27bfbf4-ea66-4896-b135-6438517ea156",
+  "fecha": "2026-11-12T21:14:31.395+00:00",
+  "antes": "MODERADA",
+  "despues": "LEVE"
+ },
+ {
+  "id": "4e6d71f4-2d0e-40b1-98f4-553066f11dc4",
+  "fecha": "2026-11-12T23:28:37.179+00:00",
+  "antes": "LEVE",
+  "despues": "LEVE"
+ },
+ {
+  "id": "9c12c50e-e7ed-4f72-8815-d99ab9de428a",
+  "fecha": "2026-11-12T23:28:59.186+00:00",
+  "antes": "LEVE",
+  "despues": "LEVE"
+ },
+ {
+  "id": "fdf6ed52-de10-4c3d-84c5-d1da0ec54731",
+  "fecha": "2026-11-12T23:48:19.195+00:00",
+  "antes": "MODERADA",
+  "despues": "LEVE"
+ },
+ {
+  "id": "e60f6666-7a8d-40ae-b331-4d423f1bb3af",
+  "fecha": "2026-11-13T13:27:31.184+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "ebcaeaad-6d55-4319-b066-1006a389c697",
+  "fecha": "2026-11-13T15:31:43.705+00:00",
+  "antes": "LEVE",
+  "despues": "LEVE"
+ },
+ {
+  "id": "88924c25-a4f5-48d1-88e0-b41a346db5e5",
+  "fecha": "2026-11-13T15:39:32.808+00:00",
+  "antes": "LEVE",
+  "despues": "LEVE"
+ },
+ {
+  "id": "659c05d3-f1c4-4bac-aef9-1e8e56955de0",
+  "fecha": "2026-11-13T15:40:24.845+00:00",
+  "antes": "LEVE",
+  "despues": "LEVE"
+ },
+ {
+  "id": "59125fa9-f56a-4faf-9273-f89b12b4d8e1",
+  "fecha": "2026-11-13T15:41:31.069+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "07adfd66-93e7-4029-8c22-80522b387c54",
+  "fecha": "2026-11-13T16:15:42.769+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "1196ce48-762b-4a08-8488-7ece0047f681",
+  "fecha": "2026-11-13T16:45:06.587+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "998d981a-2459-4943-8a8b-28babe0b4e93",
+  "fecha": "2026-11-13T16:45:49.216+00:00",
+  "antes": "LEVE",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "d8987c23-2c04-4c15-b02c-92dcb3fd083f",
+  "fecha": "2026-11-13T17:03:33.193+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "6dcb904a-c47d-4088-a947-fd8f49020585",
+  "fecha": "2026-11-13T19:15:25.672+00:00",
+  "antes": "CRITICA",
+  "despues": "CRITICA"
+ },
+ {
+  "id": "682159d4-f3bc-44cc-bce6-2e430044e879",
+  "fecha": "2026-11-13T19:15:52.104+00:00",
+  "antes": "LEVE",
+  "despues": "LEVE"
+ },
+ {
+  "id": "3d3fe37c-231c-4f33-8a24-e48d7677577b",
+  "fecha": "2026-11-13T19:17:06.733+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "f0426151-d656-4490-aac8-df7062200c93",
+  "fecha": "2026-11-13T19:19:53.368+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "f8568bf5-3f1e-4470-bdd2-46c8cbc6bc26",
+  "fecha": "2026-11-13T20:47:02.415+00:00",
+  "antes": "LEVE",
+  "despues": "LEVE"
+ },
+ {
+  "id": "73e4c6e1-f093-4ded-94ce-b9a292e0b5ce",
+  "fecha": "2026-11-13T22:13:01.987+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "87191e4c-98b9-4f6f-87a4-3149b1d2438d",
+  "fecha": "2026-11-14T00:05:11.447+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "17ff4031-8db8-40c5-84ab-530f22ace91c",
+  "fecha": "2026-11-14T02:25:38.456+00:00",
+  "antes": "LEVE",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "a3a1dca3-b5ed-4921-8a7a-edb5c3f24fa9",
+  "fecha": "2026-11-14T04:19:22.333+00:00",
+  "antes": "CRITICA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "31a846c8-b954-4a61-84ab-ae13c3a181b3",
+  "fecha": "2026-11-14T15:05:48.514+00:00",
+  "antes": "MODERADA",
+  "despues": "LEVE"
+ },
+ {
+  "id": "81cb3f57-9a5c-446b-9010-c9e84b902930",
+  "fecha": "2026-11-14T16:19:50.097+00:00",
+  "antes": "CRITICA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "f07fb490-558e-49d3-a520-07adb77f484d",
+  "fecha": "2026-11-16T13:44:56.788+00:00",
+  "antes": "CRITICA",
+  "despues": "CRITICA"
+ },
+ {
+  "id": "d68ed421-36e8-46ba-8480-d980f36c403f",
+  "fecha": "2026-11-16T15:24:13.314+00:00",
+  "antes": "CRITICA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "4908e68d-564c-4e77-ba0b-a647934cec20",
+  "fecha": "2026-11-16T15:26:31.702+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "6873a711-da09-449c-9b7a-1f31e170c620",
+  "fecha": "2026-11-16T16:02:14.715+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "d90a000a-9f7a-44d6-8636-de72fd605a81",
+  "fecha": "2026-11-16T17:34:02.394+00:00",
+  "antes": "CRITICA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "3bcd934c-00a4-47e2-b971-b14e5e41d7a6",
+  "fecha": "2026-11-16T17:59:22.841+00:00",
+  "antes": "LEVE",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "f2a939d7-3f5a-4187-83ec-f844c5d1537b",
+  "fecha": "2026-11-16T20:02:08.72+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "28d4ac34-0a37-45a0-9ae9-ad5575d964e6",
+  "fecha": "2026-11-16T20:07:16.668+00:00",
+  "antes": "LEVE",
+  "despues": "LEVE"
+ },
+ {
+  "id": "dd3816a9-4ac3-43ec-979c-d2e9de167a4b",
+  "fecha": "2026-11-16T20:21:11.095+00:00",
+  "antes": "MODERADA",
+  "despues": "LEVE"
+ },
+ {
+  "id": "b2c96421-88ca-465f-bb0d-61ec1720f839",
+  "fecha": "2026-11-16T21:09:20.371+00:00",
+  "antes": "LEVE",
+  "despues": "LEVE"
+ },
+ {
+  "id": "b30959e9-4b5f-482c-911f-fc3b0797d9f3",
+  "fecha": "2026-11-16T21:09:59.619+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "3a854f7e-3062-4b66-a2d7-dc780f2312f2",
+  "fecha": "2026-11-16T22:25:17.634+00:00",
+  "antes": "LEVE",
+  "despues": "LEVE"
+ },
+ {
+  "id": "acefea0f-4a05-4ecb-ab56-e84f74ace9d4",
+  "fecha": "2026-11-16T23:38:51.513+00:00",
+  "antes": "MODERADA",
+  "despues": "LEVE"
+ },
+ {
+  "id": "134fb4d9-1619-43f9-aa50-a6c3a71ca721",
+  "fecha": "2026-11-17T12:30:46.146+00:00",
+  "antes": "LEVE",
+  "despues": "LEVE"
+ },
+ {
+  "id": "9eb783f7-f81b-43cc-af70-a957d44a0e52",
+  "fecha": "2026-11-17T12:31:11.044+00:00",
+  "antes": "LEVE",
+  "despues": "LEVE"
+ },
+ {
+  "id": "db57f324-c372-4150-a73f-237c10e93b94",
+  "fecha": "2026-11-17T13:18:17.128+00:00",
+  "antes": "LEVE",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "b311ba93-84a8-43a4-9ddf-07597f12abc5",
+  "fecha": "2026-11-17T15:01:12.668+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "56da4f12-be12-479a-9250-64aac7df2193",
+  "fecha": "2026-11-17T16:23:03.022+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "76f1713d-8b5e-4ff0-943c-b649fa5286f8",
+  "fecha": "2026-11-17T16:41:39.962+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "f2d05934-6a21-4959-855b-5f2206fc2dfd",
+  "fecha": "2026-11-17T19:06:45.391+00:00",
+  "antes": "LEVE",
+  "despues": "LEVE"
+ },
+ {
+  "id": "0dce64e4-7a9d-461f-aec5-509b168bbcd0",
+  "fecha": "2026-11-17T19:07:29.8+00:00",
+  "antes": "LEVE",
+  "despues": "LEVE"
+ },
+ {
+  "id": "c9141091-8404-407f-90df-dff605c5ce2e",
+  "fecha": "2026-11-17T19:08:52.661+00:00",
+  "antes": "LEVE",
+  "despues": "LEVE"
+ },
+ {
+  "id": "dc393d62-11f4-4774-b563-03b5f5e97519",
+  "fecha": "2026-11-17T19:50:50.716+00:00",
+  "antes": "LEVE",
+  "despues": "LEVE"
+ },
+ {
+  "id": "d2018972-d9b5-401f-95d9-7c95f6802746",
+  "fecha": "2026-11-17T22:55:16.104+00:00",
+  "antes": "LEVE",
+  "despues": "LEVE"
+ },
+ {
+  "id": "832c3abf-91f2-444e-b7d9-b05ad854c736",
+  "fecha": "2026-11-18T17:41:12.503+00:00",
+  "antes": "LEVE",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "13bf7b1e-bdfa-4366-a865-bcf5e1316488",
+  "fecha": "2026-11-18T20:06:26.572+00:00",
+  "antes": "LEVE",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "bbb4b948-a374-42a1-9567-b5a23754942d",
+  "fecha": "2026-11-18T20:09:11.682+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "f3a5ee65-5d70-4ae9-bcc8-4be50c85e46a",
+  "fecha": "2026-11-18T20:09:58.21+00:00",
+  "antes": "MODERADA",
+  "despues": "CRITICA"
+ },
+ {
+  "id": "429807f9-6ad7-4a35-b847-8658e9249c8f",
+  "fecha": "2026-11-18T20:10:55.96+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "ca880dd4-609f-4c2a-be20-bf40bcc42711",
+  "fecha": "2026-11-18T20:30:41.221+00:00",
+  "antes": "MODERADA",
+  "despues": "LEVE"
+ },
+ {
+  "id": "3e3f68a1-e209-4f25-aee3-bc05ee7dbdf1",
+  "fecha": "2026-11-18T20:34:02.188+00:00",
+  "antes": "CRITICA",
+  "despues": "CRITICA"
+ },
+ {
+  "id": "154ce613-10d1-470b-9f37-2d0915be51d4",
+  "fecha": "2026-11-18T20:52:13.705+00:00",
+  "antes": "CRITICA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "aef59735-0511-40d6-8558-94b6194f37c8",
+  "fecha": "2026-11-18T23:47:08.606+00:00",
+  "antes": "CRITICA",
+  "despues": "CRITICA"
+ },
+ {
+  "id": "0796112f-6291-4bf5-b963-2aaddd24e5c0",
+  "fecha": "2026-11-19T02:53:21.406+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "c53738a0-869f-4f9c-adba-fa51f4f05e51",
+  "fecha": "2026-11-19T03:35:50.179+00:00",
+  "antes": "MODERADA",
+  "despues": "LEVE"
+ },
+ {
+  "id": "7545bbaa-65ae-4c84-8220-1f4788ba9b50",
+  "fecha": "2026-11-19T03:36:24.964+00:00",
+  "antes": "MODERADA",
+  "despues": "LEVE"
+ },
+ {
+  "id": "19a36d62-6c20-4571-908c-b503b4482d95",
+  "fecha": "2026-11-19T13:09:53.02+00:00",
+  "antes": "LEVE",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "50b95865-6dee-49e3-a500-a051e3bcb832",
+  "fecha": "2026-11-19T13:10:27.974+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "4a837ac3-96bf-4c79-a457-9cb985f2f658",
+  "fecha": "2026-11-19T13:11:03.924+00:00",
+  "antes": "LEVE",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "79473656-16c1-4b5e-a9e1-bfa4c13cdbad",
+  "fecha": "2026-11-19T13:27:33.365+00:00",
+  "antes": "CRITICA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "36097a01-a2f5-446c-bf92-ac8e3e2ca72c",
+  "fecha": "2026-11-19T16:30:00.825+00:00",
+  "antes": "MODERADA",
+  "despues": "LEVE"
+ },
+ {
+  "id": "fd206f2f-0d8a-4537-a781-05198bd13ff8",
+  "fecha": "2026-11-19T16:30:58.223+00:00",
+  "antes": "LEVE",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "12628105-a769-4e7a-a645-394dcf72e339",
+  "fecha": "2026-11-19T20:20:46.814+00:00",
+  "antes": "CRITICA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "1fafe4e8-a680-4df6-bf7a-8cbcdf41f200",
+  "fecha": "2026-11-20T13:05:58.742+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "6a883071-198b-4add-96a8-b7d433c55cd9",
+  "fecha": "2026-11-20T13:13:31.686+00:00",
+  "antes": "MODERADA",
+  "despues": "LEVE"
+ },
+ {
+  "id": "85fabea9-e1c2-49a8-956b-c896a39a9632",
+  "fecha": "2026-11-20T13:34:38.935+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "cc5494f8-4485-412d-af49-4c11cd047631",
+  "fecha": "2026-11-20T13:56:03.079+00:00",
+  "antes": "LEVE",
+  "despues": "LEVE"
+ },
+ {
+  "id": "c6e92257-7876-45f7-8bd8-affebbc3e937",
+  "fecha": "2026-11-20T15:02:51.895+00:00",
+  "antes": "LEVE",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "fc2c7358-0c4e-4912-8d0d-b26889446d0f",
+  "fecha": "2026-11-20T15:44:22.963+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "dd75e8cb-571f-4b0f-9607-19985e5ffbcd",
+  "fecha": "2026-11-20T15:45:14.543+00:00",
+  "antes": "LEVE",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "4505fc62-1914-4872-b3ad-44bb53340020",
+  "fecha": "2026-11-20T15:46:01.956+00:00",
+  "antes": "LEVE",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "f93f8a71-f07c-414f-bfc4-e499e0934ee4",
+  "fecha": "2026-11-20T16:12:18.746+00:00",
+  "antes": "CRITICA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "7fa051bf-f8e1-44fc-825f-094a8552530f",
+  "fecha": "2026-11-20T17:00:25.603+00:00",
+  "antes": "LEVE",
+  "despues": "LEVE"
+ },
+ {
+  "id": "17bc6ff9-0837-4efb-a6a2-f8b6eef961be",
+  "fecha": "2026-11-20T19:11:33.401+00:00",
+  "antes": "CRITICA",
+  "despues": "CRITICA"
+ },
+ {
+  "id": "6b3d55aa-eeba-41b5-b0ea-eaaabe06bdb1",
+  "fecha": "2026-11-20T21:17:42.34+00:00",
+  "antes": "CRITICA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "16de49d1-2f35-4a9e-b2ac-9a724313fa31",
+  "fecha": "2026-11-20T21:19:04.167+00:00",
+  "antes": "LEVE",
+  "despues": "LEVE"
+ },
+ {
+  "id": "d11e7f97-85e9-4c5f-a6a6-368373c6dad4",
+  "fecha": "2026-11-20T21:20:03.68+00:00",
+  "antes": "LEVE",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "9020cecb-7f48-4379-b8fa-c972f7fd3167",
+  "fecha": "2026-11-23T13:53:47.425+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "41c263f2-6b04-4bff-8ebb-09370cbe54ac",
+  "fecha": "2026-11-23T13:55:03.894+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "cb5e30fe-aeac-40c6-ab6d-8d32ee92266c",
+  "fecha": "2026-11-23T14:16:47.198+00:00",
+  "antes": "CRITICA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "9002a185-ea12-4f92-ae51-687570f05323",
+  "fecha": "2026-11-23T14:17:44.794+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "b50e30dd-14c9-4b4c-9f81-14be972fdefc",
+  "fecha": "2026-11-23T15:43:34.922+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "a80cc9f9-e797-4d1f-9dcf-559eaaf9feac",
+  "fecha": "2026-11-23T15:44:33.576+00:00",
+  "antes": "LEVE",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "a8616ffc-1b11-42e9-b8be-8f4b41169d4a",
+  "fecha": "2026-11-23T15:45:37.514+00:00",
+  "antes": "LEVE",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "0ae73be3-1a96-4a77-a798-59d621f6e44c",
+  "fecha": "2026-11-23T20:03:56.909+00:00",
+  "antes": "CRITICA",
+  "despues": "CRITICA"
+ },
+ {
+  "id": "f2e8520f-32a0-4fa0-8e44-f4cdabe2da09",
+  "fecha": "2026-11-23T20:16:52.082+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "ac677229-39eb-40f1-9fab-59ac694fbfcb",
+  "fecha": "2026-11-24T16:17:47.594+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "72beb2f4-77f7-4b39-88aa-0efcee84a8a0",
+  "fecha": "2026-11-24T16:23:16.293+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "fba3f0a2-f11b-43fc-961f-a724a25379bb",
+  "fecha": "2026-11-24T17:00:16.793+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "879d0da8-a632-4a97-8f72-2bb539e20d87",
+  "fecha": "2026-11-24T20:03:46.836+00:00",
+  "antes": "LEVE",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "3542808a-4704-467d-948b-dd28b74a59d5",
+  "fecha": "2026-11-24T22:34:29.422+00:00",
+  "antes": "LEVE",
+  "despues": "LEVE"
+ },
+ {
+  "id": "481229f4-9fdc-4be9-b523-ad24e0a49ced",
+  "fecha": "2026-11-24T23:04:02.198+00:00",
+  "antes": "LEVE",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "1af9d373-08af-4270-bf07-4660e42c73c8",
+  "fecha": "2026-11-25T02:55:37.274+00:00",
+  "antes": "CRITICA",
+  "despues": "CRITICA"
+ },
+ {
+  "id": "dfba9218-9c86-4fcf-8e2f-e69d275e99d2",
+  "fecha": "2026-11-25T05:43:53.42+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "3604d404-d305-422a-8221-6d885385eb6c",
+  "fecha": "2026-11-26T13:09:34.85+00:00",
+  "antes": "CRITICA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "395ea925-7a53-4be2-847b-16f5d1c78642",
+  "fecha": "2026-11-26T13:37:51.197+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "e81ee570-08e8-4e09-9d10-6cbca4ee5a12",
+  "fecha": "2026-11-26T14:35:43.204+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "2625aae1-9518-4353-8116-ee7a3817f835",
+  "fecha": "2026-11-26T15:00:58.428+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "580ebacc-05a7-46ca-888c-4c80e4d9deb6",
+  "fecha": "2026-11-26T15:33:31.404+00:00",
+  "antes": "LEVE",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "f28fd95c-7e16-462c-970a-03b77e82a295",
+  "fecha": "2026-11-26T16:52:42.55+00:00",
+  "antes": "LEVE",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "81a974d9-7331-4ff5-be7a-0e6b94a2cbd8",
+  "fecha": "2026-11-26T17:22:56.289+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "87174524-3fc3-409f-8d42-755f8170937c",
+  "fecha": "2026-11-27T12:34:14.415+00:00",
+  "antes": "MODERADA",
+  "despues": "LEVE"
+ },
+ {
+  "id": "87f97aee-8153-426c-997d-e17578a2dafe",
+  "fecha": "2026-11-27T15:57:02.802+00:00",
+  "antes": "LEVE",
+  "despues": "LEVE"
+ },
+ {
+  "id": "26b696ec-0382-4ddd-812d-f53815f1093a",
+  "fecha": "2026-11-27T21:23:49.406+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "54cbf547-3aa6-4e10-bd5e-8205922c9fd5",
+  "fecha": "2026-11-27T21:24:11.919+00:00",
+  "antes": "LEVE",
+  "despues": "LEVE"
+ },
+ {
+  "id": "d4d3c76b-3927-4ddb-9b02-2c78a60eb50e",
+  "fecha": "2026-11-27T23:42:48.244+00:00",
+  "antes": "CRITICA",
+  "despues": "CRITICA"
+ },
+ {
+  "id": "99738edf-fc21-44f5-8323-5b74dbb91af5",
+  "fecha": "2026-11-28T00:05:00.518+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "a381c1fd-3a94-4d96-ba23-247a8005b1c9",
+  "fecha": "2026-11-30T20:46:52.13+00:00",
+  "antes": "CRITICA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "6e6b5046-4aa9-4261-bf72-08e4392434f8",
+  "fecha": "2026-11-30T21:02:06.665+00:00",
+  "antes": "CRITICA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "3646166c-8af1-4b17-a029-4a6b3125e1db",
+  "fecha": "2026-12-01T01:57:52.195+00:00",
+  "antes": "LEVE",
+  "despues": "LEVE"
+ },
+ {
+  "id": "f133a51f-aea1-46e2-ac29-07e5afde6c75",
+  "fecha": "2026-12-01T12:32:30.972+00:00",
+  "antes": "MODERADA",
+  "despues": "CRITICA"
+ },
+ {
+  "id": "4dc6f6e5-005e-4fb6-992c-e6fcaf5b377d",
+  "fecha": "2026-12-01T17:18:06.386+00:00",
+  "antes": "MODERADA",
+  "despues": "LEVE"
+ },
+ {
+  "id": "28928c07-3333-4f34-b991-059a397d264c",
+  "fecha": "2026-12-02T13:05:44.196+00:00",
+  "antes": "MODERADA",
+  "despues": "LEVE"
+ },
+ {
+  "id": "bb1443d5-d0b8-4d17-a277-0d0ea9cc0d5a",
+  "fecha": "2026-12-02T13:25:52.734+00:00",
+  "antes": "MODERADA",
+  "despues": "LEVE"
+ },
+ {
+  "id": "3a53d321-9297-4a6f-b33e-7baf440eb81c",
+  "fecha": "2026-12-02T13:28:16.214+00:00",
+  "antes": "MODERADA",
+  "despues": "MODERADA"
+ },
+ {
+  "id": "0956f5b7-55d0-4c72-9679-952019948f3c",
+  "fecha": "2026-12-02T14:54:01.903+00:00",
+  "antes": "CRITICA",
+  "despues": "CRITICA"
+ },
+ {
+  "id": "1002a095-3567-4b17-89a3-d6eda2b1cc78",
+  "fecha": "2026-12-02T17:31:34.358+00:00",
+  "antes": "CRITICA",
+  "despues": "CRITICA"
+ },
+ {
+  "id": "8528131d-b48b-445f-a962-5799bb3ea9eb",
+  "fecha": "2026-12-02T17:40:54.057+00:00",
+  "antes": "MODERADA",
+  "despues": "LEVE"
+ },
+ {
+  "id": "1eed0e42-4233-4b61-96c3-107e3ba113ba",
+  "fecha": "2026-12-02T23:48:58.668+00:00",
+  "antes": "CRITICA",
+  "despues": "CRITICA"
+ },
+ {
+  "id": "97e7059c-295a-41bc-9387-904bce23004e",
+  "fecha": "2026-12-03T13:13:19.313+00:00",
+  "antes": "CRITICA",
+  "despues": "CRITICA"
+ },
+ {
+  "id": "7cf34c5a-8d7b-4925-ab10-c8077663e2e7",
+  "fecha": "2026-12-04T14:59:32.165+00:00",
+  "antes": "MODERADA",
+  "despues": "CRITICA"
+ },
+ {
+  "id": "66821da5-d066-4431-b7b0-cbe180d8ef04",
+  "fecha": "2026-12-04T16:39:23.503+00:00",
+  "antes": "CRITICA",
+  "despues": "MODERADA"
+ }
+]

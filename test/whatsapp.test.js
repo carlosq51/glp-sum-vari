@@ -86,7 +86,7 @@ describe("encolarIncidencia_", () => {
     expect(aviso.tipo).toBe("INCIDENCIA");
     expect(aviso.fotos).toEqual(["https://r2/inc.jpg"]);
     expect(aviso.texto.split("\n").slice(0, 4)).toEqual([
-      "🔴 *Incidencia CRÍTICA*",
+      "🔴 *Incidencia C · ALTO*",
       "🚗 JETOUR X70 · VIN LVTDB21B5PD123456",
       "🔧 Técnico: Juan P.",
       "📝 Manguera suelta",
@@ -98,6 +98,6 @@ describe("encolarIncidencia_", () => {
     await encolarIncidencia_({ vin: "X1", gravedad: "LEVE", email: "wilmer@x.com" });
     const [aviso] = guardados.values();
     expect(aviso.fotos).toEqual([]);
-    expect(aviso.texto).toMatch(/^🟡 \*Incidencia LEVE\*/);
+    expect(aviso.texto).toMatch(/^🟡 \*Incidencia A · BAJO\*/);
   });
 });

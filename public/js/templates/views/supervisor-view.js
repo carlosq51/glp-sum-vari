@@ -222,9 +222,9 @@ export function supervisorView() {
 
           <div class="inc-rep-tipo-row" style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
             <button type="button" class="btn3 inc-rep-tipo active" data-tipo="ALL">TODOS</button>
-            <button type="button" class="btn3 inc-rep-tipo" data-tipo="CRITICA" data-grav="critica">CRÍTICA</button>
-            <button type="button" class="btn3 inc-rep-tipo" data-tipo="MODERADA" data-grav="moderada">MODERADA</button>
-            <button type="button" class="btn3 inc-rep-tipo" data-tipo="LEVE" data-grav="leve">LEVE</button>
+            <button type="button" class="btn3 inc-rep-tipo" data-tipo="CRITICA" data-grav="critica">C · ALTO</button>
+            <button type="button" class="btn3 inc-rep-tipo" data-tipo="MODERADA" data-grav="moderada">B · MEDIO</button>
+            <button type="button" class="btn3 inc-rep-tipo" data-tipo="LEVE" data-grav="leve">A · BAJO</button>
           </div>
 
           <div style="display:flex; gap:8px; margin-top:8px; align-items:center;">

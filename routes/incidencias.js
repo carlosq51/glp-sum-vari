@@ -65,7 +65,7 @@ router.post("/api/incidencia", async (req, res) => {
         const tipo = String(body.tipo || "LEVE").toUpperCase();
         const icon = tipo === "CRITICA" ? "🔴" : tipo === "MODERADA" ? "🟠" : "🟡";
         const r = await sendPushToEmails_(targets, {
-          title: `${icon} Incidencia ${tipo} en tu carro`,
+          title: `${icon} Incidencia ${({ LEVE: "A · Bajo", MODERADA: "B · Medio", CRITICA: "C · Alto" })[tipo] || tipo} en tu carro`,
           body:  `VIN: ${body.vin || "—"}${body.nota ? `\n${String(body.nota).slice(0, 120)}` : ""}`,
           tag:   `incidencia-${body.vin || ""}`,
         });

@@ -128,7 +128,7 @@ function openDrill_(kind, arg) {
       break;
     case "tipo": {
       const g = GRADE_MAP[arg];
-      title = "Incidencias " + (g ? g.label.toLowerCase() + "s" : arg);
+      title = "Incidencias " + (g ? "nivel " + g.label : arg);
       list = items.filter(it => it.tipo === arg).sort(_byFechaDesc);
       break;
     }
@@ -268,13 +268,13 @@ function fmtMesLabel_(mes) {
 
 // ── Paleta de colores ───────────────────────────────────────────────────────────────
 const GRADE = [
-  { key:"CRITICA",  abbr:"C", label:"CRÍTICA",
+  { key:"CRITICA",  abbr:"C", label:"C · ALTO",
     color:"#ef4444", dimC:"rgba(239,68,68,.7)",
     bg:"rgba(239,68,68,.15)", border:"rgba(239,68,68,.5)", barBg:"rgba(239,68,68,.9)" },
-  { key:"MODERADA", abbr:"M", label:"MODERADA",
+  { key:"MODERADA", abbr:"B", label:"B · MEDIO",
     color:"#f97316", dimC:"rgba(249,115,22,.7)",
     bg:"rgba(249,115,22,.15)", border:"rgba(249,115,22,.5)", barBg:"rgba(249,115,22,.9)" },
-  { key:"LEVE",     abbr:"L", label:"LEVE",
+  { key:"LEVE",     abbr:"A", label:"A · BAJO",
     color:"#eab308", dimC:"rgba(234,179,8,.7)",
     bg:"rgba(234,179,8,.15)",  border:"rgba(234,179,8,.45)", barBg:"rgba(234,179,8,.9)" },
 ];
@@ -306,8 +306,8 @@ function stackedBar_(C, M, L, h) {
 function chips_(C, M, L) {
   return [
     C ? chip_("C", C, GRADE_MAP.CRITICA)  : "",
-    M ? chip_("M", M, GRADE_MAP.MODERADA) : "",
-    L ? chip_("L", L, GRADE_MAP.LEVE)     : "",
+    M ? chip_("B", M, GRADE_MAP.MODERADA) : "",
+    L ? chip_("A", L, GRADE_MAP.LEVE)     : "",
   ].filter(Boolean).join(" ");
 }
 
@@ -653,7 +653,7 @@ function renderCard_(it) {
     + "<div style=\"flex:1;min-width:0;\">"
     +   "<div style=\"display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-bottom:3px;\">"
     +     "<code style=\"font-size:.75em;background:var(--ring-track);border-radius:4px;padding:1px 5px;\">" + _escape(it.vin || "—") + "</code>"
-    +     chip_(g.abbr, g.label, g)
+    +     chip_("", g.label, g)
     +     (Number.isFinite(it.duracion_min) && it.duracion_min >= 0
           ? "<span style=\"font-size:.7em;font-weight:800;color:#22d3ee;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);border-radius:4px;padding:1px 5px;\">⏱ " + fmtMin_(it.duracion_min) + "</span>"
           : "")
@@ -808,9 +808,9 @@ function renderTrend_(items) {
     + bars
     + "</div>"
     + "<div style=\"display:flex;gap:12px;margin-top:6px;font-size:.65em;\">"
-    + "<span style=\"color:#ef4444;font-weight:700;\">&#9632; CR&#205;TICA</span>"
-    + "<span style=\"color:#f97316;font-weight:700;\">&#9632; MODERADA</span>"
-    + "<span style=\"color:#eab308;font-weight:700;\">&#9632; LEVE</span>"
+    + "<span style=\"color:#ef4444;font-weight:700;\">&#9632; C · ALTO</span>"
+    + "<span style=\"color:#f97316;font-weight:700;\">&#9632; B · MEDIO</span>"
+    + "<span style=\"color:#eab308;font-weight:700;\">&#9632; A · BAJO</span>"
     + "</div>"
     + "</div>";
 

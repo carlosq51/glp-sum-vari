@@ -29,7 +29,23 @@ const INC_TITULOS = [
   "OTRO",
 ];
 
-export { INC_TITULOS };
+// Escala de valoración de no conformidades vigente (2026-12-04).
+// El nivel se guarda en la columna incidencias.tipo (enum severidad) con los
+// valores de siempre: LEVE = A, MODERADA = B, CRITICA = C. Así no hizo falta
+// migración y los reportes antiguos siguen contando igual.
+const INC_NIVELES = [
+  { valor: "LEVE", letra: "A", nombre: "Bajo", icono: "🟡",
+    criterio: "afecta el registro de información, la trazabilidad o los procesos documentarios.",
+    ejemplos: "OT incompletas, manuales sin registros, sin stickers del MTC." },
+  { valor: "MODERADA", letra: "B", nombre: "Medio", icono: "🟠",
+    criterio: "podría comprometer la operatividad del equipo o del vehículo y ocasionar daños en componentes periféricos del motor o en el motor.",
+    ejemplos: "fugas de refrigerante, rozamiento de mangueras, sujeción inadecuada, cables sueltos, abrazaderas sin ajuste." },
+  { valor: "CRITICA", letra: "C", nombre: "Alto", icono: "🔴",
+    criterio: "pone en peligro la seguridad del vehículo, de sus ocupantes y/o de terceros.",
+    ejemplos: "fugas de gas, mal aislamiento eléctrico con riesgo de cortocircuito, abrazaderas de gas sin ajuste." },
+];
+
+export { INC_TITULOS, INC_NIVELES };
 
 export function incidenciasModal() {
   const tituloOpts = INC_TITULOS.map(t =>
@@ -51,7 +67,7 @@ export function incidenciasModal() {
           <div class="small" id="incInfo" style="opacity:.85; margin-bottom:10px;"></div>
 
           <div class="card" style="border:1px solid rgba(255,255,255,.16);">
-            <div style="font-weight:900; margin-bottom:8px;">Selecciona técnico, tipo y gravedad</div>
+            <div style="font-weight:900; margin-bottom:8px;">Selecciona técnico, tipo y nivel</div>
 
             <label class="small" style="display:block; margin-top:8px;">Técnico</label>
 
@@ -68,17 +84,24 @@ export function incidenciasModal() {
               ${tituloOpts}
             </select>
 
-            <label class="small" style="display:block; margin-top:10px;">Gravedad</label>
+            <label class="small" style="display:block; margin-top:10px;">Nivel de no conformidad</label>
             <div class="incGravedadGroup" style="margin-top:6px;">
+              ${INC_NIVELES.map(n => `
               <label class="incGravedadBtn">
-                <input type="radio" name="incGravedad" value="LEVE"> <span>🟡 Leve</span>
-              </label>
-              <label class="incGravedadBtn">
-                <input type="radio" name="incGravedad" value="MODERADA"> <span>🟠 Moderada</span>
-              </label>
-              <label class="incGravedadBtn">
-                <input type="radio" name="incGravedad" value="CRITICA"> <span>🔴 Crítica</span>
-              </label>
+                <input type="radio" name="incGravedad" value="${n.valor}"> <span>${n.icono} ${n.letra} · ${n.nombre}</span>
+              </label>`).join("")}
+            </div>
+
+            <!-- Escala de valoración de no conformidades vigente -->
+            <div class="incEscala" aria-label="Escala de valoración de no conformidades">
+              ${INC_NIVELES.map(n => `
+              <div class="incEscalaFila" data-nivel="${n.valor}">
+                <div class="incEscalaLetra">${n.letra}</div>
+                <div>
+                  <div class="incEscalaCriterio"><b>${n.nombre.toUpperCase()}:</b> ${n.criterio}</div>
+                  <div class="incEscalaEj">Ej.: ${n.ejemplos}</div>
+                </div>
+              </div>`).join("")}
             </div>
 
             <label class="small" style="display:block; margin-top:10px;">Nota adicional (opcional)</label>

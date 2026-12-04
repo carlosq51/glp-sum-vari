@@ -30,9 +30,9 @@ let cachedNombre_ = null;
 // Metadatos por tipo
 // --------------------------
 const tipoMeta_ = {
-  LEVE:     { emoji: "26A0 FE0F", label: "Incidencia LEVE",     color: "#f59e0b" },
-  MODERADA: { emoji: "1F536",     label: "Incidencia MODERADA", color: "#f97316" },
-  CRITICA:  { emoji: "1F6A8",     label: "Incidencia CRITICA",  color: "#ef4444" },
+  LEVE:     { emoji: "26A0 FE0F", label: "Incidencia A · Bajo",   color: "#f59e0b" },
+  MODERADA: { emoji: "1F536",     label: "Incidencia B · Medio", color: "#f97316" },
+  CRITICA:  { emoji: "1F6A8",     label: "Incidencia C · Alto",  color: "#ef4444" },
 };
 
 const emojiChar_ = {

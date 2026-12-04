@@ -81,6 +81,45 @@
 .incGravedadBtn input[value="MODERADA"]:checked { border-color: #e87d00; background: #e87d00; }
 .incGravedadBtn input[value="CRITICA"]:checked  { border-color: var(--danger, #e05); background: var(--danger, #e05); }
 
+/* ── Escala A/B/C bajo los botones de nivel ── */
+.incEscala {
+  margin-top: 8px;
+  display: grid;
+  gap: 6px;
+}
+.incEscalaFila {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 8px;
+  align-items: start;
+  padding: 7px 9px;
+  border-radius: var(--radiusSm);
+  border: 1px solid var(--surfaceLine);
+  border-left: 4px solid var(--incNivelColor);
+  font-size: var(--fs-xs, 12px);
+  line-height: 1.35;
+  opacity: .78;
+  transition: opacity var(--dur-base), background var(--dur-base);
+}
+.incEscalaFila[data-nivel="LEVE"]     { --incNivelColor: #f0b429; }
+.incEscalaFila[data-nivel="MODERADA"] { --incNivelColor: #e87d00; }
+.incEscalaFila[data-nivel="CRITICA"]  { --incNivelColor: var(--danger, #e05); }
+.incEscalaLetra {
+  font-weight: var(--fw-black, 900);
+  font-size: var(--fs-body, 15px);
+  color: var(--incNivelColor);
+  text-align: center;
+}
+.incEscalaEj { opacity: .8; margin-top: 2px; }
+/* El nivel elegido se resalta y los otros se apagan */
+#incModal:has(input[name="incGravedad"]:checked) .incEscalaFila { opacity: .4; }
+#incModal:has(input[name="incGravedad"][value="LEVE"]:checked)     .incEscalaFila[data-nivel="LEVE"],
+#incModal:has(input[name="incGravedad"][value="MODERADA"]:checked) .incEscalaFila[data-nivel="MODERADA"],
+#incModal:has(input[name="incGravedad"][value="CRITICA"]:checked)  .incEscalaFila[data-nivel="CRITICA"] {
+  opacity: 1;
+  background: var(--pillBg);
+}
+
 /* ── Titulo chip in supervisor list ── */
 .incTituloChip {
   display: inline-flex;

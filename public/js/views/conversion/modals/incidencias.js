@@ -450,7 +450,7 @@ async function saveIncidencia_() {
 
   const gravedad = incGravedadValue().toUpperCase();
   if (!["LEVE", "MODERADA", "CRITICA"].includes(gravedad)) {
-    incSetMsg("Selecciona la gravedad.");
+    incSetMsg("Selecciona el nivel (A, B o C).");
     return;
   }
 

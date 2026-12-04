@@ -69,6 +69,8 @@ export function encolarFallaCalidad_({ vin, nota, fotoUrls = [], email }) {
 }
 
 const ICONO_GRAVEDAD = { LEVE: "🟡", MODERADA: "🟠", CRITICA: "🔴" };
+// Escala de no conformidades: LEVE = A, MODERADA = B, CRITICA = C.
+const NIVEL_TEXTO = { LEVE: "A · BAJO", MODERADA: "B · MEDIO", CRITICA: "C · ALTO" };
 
 /** Incidencia de Calidad contra un técnico (routes/incidencias.js). */
 export function encolarIncidencia_({ vin, gravedad, nota, tecnico, tecnicoEmail, fotoUrl, email }) {
@@ -78,7 +80,7 @@ export function encolarIncidencia_({ vin, gravedad, nota, tecnico, tecnicoEmail,
     // El agente lo busca en telefonos.json para etiquetarlo (@) en el grupo.
     tecnicoEmail: s_(tecnicoEmail).toLowerCase(),
     fotoUrls: fotoUrl ? [fotoUrl] : [],
-    titulo: `${ICONO_GRAVEDAD[g] || "🟡"} *Incidencia ${g === "CRITICA" ? "CRÍTICA" : g}*`,
+    titulo: `${ICONO_GRAVEDAD[g] || "🟡"} *Incidencia ${NIVEL_TEXTO[g] || NIVEL_TEXTO.LEVE}*`,
   });
 }
 
