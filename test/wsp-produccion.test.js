@@ -103,8 +103,22 @@ describe("resumenCorte_", () => {
     expect(T.aprobados).toEqual([1, 0]);
   });
 
-  it("las conclusiones dicen lo que falta para la meta", () => {
+  it("sin permiso, el grupo no ve meta ni esperado", () => {
     const r = resumenCorte_({ live, cfg, hora: "10:00", horas });
+    expect(r.conclusiones.some(c => /meta|Para llegar/.test(c.txt))).toBe(false);
+    expect(textoCorte_(r)).not.toMatch(/esperado|Bruta/);
+    expect(tarjetaHTML_(r)).not.toContain("esperados a esta hora");
+  });
+
+  it("los ramaleros salen aunque no hayan registrado nada", () => {
+    const l = { ...live, techs: [...live.techs, { nombre: "RAMON RAMOS", rol: "RAMALERO", estadoActivo: "DESCONECTADO", asignacionesHoy: [] }] };
+    const r = resumenCorte_({ live: l, cfg, hora: "11:30", horas });
+    expect(r.tabla.ramales.map(f => f.nombre)).toEqual(["RAMON RAMOS"]);
+    expect(r.conclusiones.some(c => c.txt.startsWith("Ningún ramal registrado"))).toBe(true);
+  });
+
+  it("con WSP_PROD_MOSTRAR_META, las conclusiones dicen lo que falta para la meta", () => {
+    const r = resumenCorte_({ live, cfg: { ...cfg, WSP_PROD_MOSTRAR_META: "1" }, hora: "10:00", horas });
     expect(r.conclusiones[0].txt).toMatch(/^Para llegar a 33 a las 16:30 faltan 29 carros en 6,5 h/);
     expect(r.conclusiones.length).toBeLessThanOrEqual(5);
   });

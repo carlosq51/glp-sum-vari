@@ -34,17 +34,33 @@ function ayer_(ymd) {
   return new Date(Date.UTC(a, m - 1, d - 1)).toISOString().slice(0, 10);
 }
 
+/**
+ * Donde termina cada corte del LIVE, en el orden del día: "10:30", "13:00",
+ * "16:30", "19:30", "23:00", "01:00". Manda la etiqueta ("23:00–01:00" se
+ * anuncia hasta la 01:00 aunque recoja hasta las 02:00).
+ */
+function finesDeCorte_(cfg) {
+  return String(cfg.WSP_PROD_TRAMOS || cfg.LIVE_CORTES || "").split(",").map((item) => {
+    const [rango, etiqueta] = item.split("|").map(x => String(x || "").trim());
+    const fin = (etiqueta && /[-–]s*(d{1,2}:d{2})$/.exec(etiqueta)) || /[-–]s*(d{1,2}:d{2})$/.exec(rango || "");
+    return fin ? fin[1].padStart(5, "0") : null;
+  }).filter(Boolean);
+}
+
 export function wspProduccionHTML_(cfg) {
   const hoy = jornadaHoy_(cfg);
+  const base = horas_(cfg.WSP_PROD_HORAS);
+  const extra = finesDeCorte_(cfg).filter(h => !base.includes(h) && base.length && aLin_(h) > aLin_(base[base.length - 1]));
+  const mostrarMeta = String(cfg.WSP_PROD_MOSTRAR_META ?? "0") === "1";
   const hoyPropias = String(cfg.WSP_PROD_HOY_FECHA || "") === hoy ? String(cfg.WSP_PROD_HOY_HORAS || "") : "";
   return `
   <div class="adminConfigSection">
     <h4 class="adminConfigTitle">Mensaje de producción por WhatsApp</h4>
     <p class="small muted">
-      En cada hora de la lista sale al grupo una <strong>imagen con la producción del corte</strong>
-      (bruta, con calidad, carros por corte, mes) y el resumen en texto. La manda el agente de
-      WhatsApp de la laptop de la oficina. Sin grupo no se manda nada. El domingo no sale; el sábado,
-      solo hasta el fin de turno del sábado.
+      Al cerrar cada corte sale al grupo una <strong>imagen con la producción</strong>: la tabla de
+      mitades por técnico y corte (como en el LIVE), ramales, aprobados QC y una lectura automática.
+      La manda el agente de WhatsApp de la laptop de la oficina. Sin grupo no se manda nada.
+      El domingo no sale; el sábado, solo hasta el fin de turno del sábado.
     </p>
 
     <label class="adminLabel" style="margin-top:8px;">
@@ -53,20 +69,25 @@ export function wspProduccionHTML_(cfg) {
     </label>
 
     <label class="adminLabel" style="margin-top:10px;">
-      Horas de siempre (separadas por coma)
-      <input id="cfgWspProdHoras" type="text" value="${esc(cfg.WSP_PROD_HORAS || "")}" placeholder="08:00, 09:00, …, 16:30">
+      Cortes de siempre: hora de envío (separadas por coma)
+      <input id="cfgWspProdHoras" type="text" value="${esc(cfg.WSP_PROD_HORAS || "")}" placeholder="10:30, 13:00, 16:30">
     </label>
 
     <label class="adminLabel" style="margin-top:10px;">
-      Solo hoy (${esc(hoy)}) — horas extra: escribe la lista completa del día; vacío = la de siempre
-      <input id="cfgWspProdHoy" type="text" value="${esc(hoyPropias)}" placeholder="08:00, 09:00, …, 16:30, 17:30, 18:30, 19:30">
+      Solo hoy (${esc(hoy)}) — horas extra: la lista completa del día; vacío = la de siempre
+      <input id="cfgWspProdHoy" type="text" value="${esc(hoyPropias)}" placeholder="10:30, 13:00, 16:30, 19:30">
     </label>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
-      <button id="btnWspProdHoyExtra" type="button" class="adminBtnGhost" title="Copia las horas de siempre y agrega una por hora hasta la que elijas">
-        + Horas extra hasta…
+      <button id="btnWspProdHoyExtra" type="button" class="adminBtnGhost" title="Copia los cortes de siempre y agrega los de la noche hasta el que elijas">
+        + Horas extra hasta el corte de…
       </button>
-      <input id="cfgWspProdHasta" type="time" value="19:30" style="width:120px;">
+      <select id="cfgWspProdHasta">${extra.map(h => `<option value="${esc(h)}">${esc(h)}</option>`).join("")}</select>
     </div>
+
+    <label class="adminCheckLabel" style="margin-top:12px;">
+      <input id="cfgWspProdMeta" type="checkbox" ${mostrarMeta ? "checked" : ""}>
+      Mostrar en el grupo la meta, lo esperado a esa hora, la proyección y el mes contra la meta
+    </label>
 
     <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
       <button id="btnSaveWspProd" type="button" class="adminBtnOk">Guardar</button>
@@ -84,11 +105,9 @@ export function wspProduccionHTML_(cfg) {
   </div>`;
 }
 
+const aLin_ = (h) => { const [a, b] = h.split(":").map(Number); const m = a * 60 + b; return m < 300 ? m + 1440 : m; };
 const horas_ = (txt) => String(txt || "").split(/[\s,;]+/).map(s => s.trim()).filter(s => /^\d{1,2}:\d{2}$/.test(s))
   .map(s => s.padStart(5, "0"));
-const aMin_ = (h) => { const [a, b] = h.split(":").map(Number); return a * 60 + b; };
-const aHora_ = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
-
 export function bindWspProduccion_(cfg) {
   const hoy = jornadaHoy_(cfg);
   const msg_ = (t, err = false) => {
@@ -96,17 +115,14 @@ export function bindWspProduccion_(cfg) {
     if (el) { el.textContent = t; el.style.color = err ? "var(--danger)" : t.startsWith("✔") ? "var(--ok)" : ""; }
   };
 
-  // "Horas extra hasta 19:30": las de siempre + una cada hora desde la
-  // última hasta esa (la última, exacta).
+  // "Horas extra hasta el corte de 23:00": los cortes de siempre + los de la
+  // noche hasta ese (19:30, 23:00).
   $("btnWspProdHoyExtra")?.addEventListener("click", () => {
     const base = horas_($("cfgWspProdHoras")?.value);
     const hasta = $("cfgWspProdHasta")?.value || "";
-    if (!base.length || !/^\d{2}:\d{2}$/.test(hasta)) return;
-    const ult = aMin_(base[base.length - 1]);
-    const fin = aMin_(hasta);
-    const extra = [];
-    for (let m = ult + 60; m < fin; m += 60) extra.push(aHora_(m));
-    if (fin > ult) extra.push(hasta);
+    if (!base.length || !hasta) return;
+    const ult = aLin_(base[base.length - 1]);
+    const extra = finesDeCorte_(cfg).filter(h => aLin_(h) > ult && aLin_(h) <= aLin_(hasta));
     $("cfgWspProdHoy").value = [...base, ...extra].join(", ");
     msg_("Revisa la lista y pulsa Guardar.");
   });
@@ -129,6 +145,7 @@ export function bindWspProduccion_(cfg) {
             { key: "WSP_PROD_HORAS", value: horas.join(",") },
             { key: "WSP_PROD_HOY_FECHA", value: hoyHoras.length ? hoy : "" },
             { key: "WSP_PROD_HOY_HORAS", value: hoyHoras.join(",") },
+            { key: "WSP_PROD_MOSTRAR_META", value: $("cfgWspProdMeta")?.checked ? "1" : "0" },
           ],
         }),
       });
