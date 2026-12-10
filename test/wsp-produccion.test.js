@@ -9,6 +9,7 @@ const cfg = {
   PROYECCION_FIN_TURNO: "16:30",
   SABADO_FIN_TURNO: "11:30",
   WSP_PROD_HORAS: "08:00,09:00,10:00,16:00,16:30",
+  WSP_PROD_TRAMOS: "05:00-10:00|07–10,10:00-13:00|10–13,13:00-16:30|13–16:30,16:30-19:30|16:30–19:30",
 };
 
 // 2026-12-09 hora Perú (UTC-5) → instante en ms.
@@ -61,6 +62,20 @@ describe("resumenCorte_", () => {
     vinsSummary: { metaDia: 33 },
     mes: { ym: "2026-12", convDone: 100, metaMes: 825, metaAcum: 99 },
     asistenciaConv: { marcaron: 20, plantilla: 30 },
+    techs: [
+      { nombre: "ANA", rol: "MOTOR", estadoActivo: "TRABAJANDO", asignacionesHoy: [
+        { estado: "FINALIZADO", updated_at: new Date(pe("08:00")).toISOString(), fecha_asignacion: new Date(pe("07:00")).toISOString() },
+        { estado: "FINALIZADO", updated_at: new Date(pe("11:00")).toISOString(), fecha_asignacion: new Date(pe("08:10")).toISOString() },
+        { estado: "FINALIZADO", updated_at: new Date(pe("12:00")).toISOString(), cerradoDespues: true },
+      ] },
+      { nombre: "BETO", rol: "TANQUE", estadoActivo: "PAUSADO", asignacionesHoy: [
+        { estado: "TRABAJANDO", updated_at: new Date(pe("09:00")).toISOString(), fecha_asignacion: new Date(pe("07:30")).toISOString() },
+      ] },
+      { nombre: "CIRO", rol: "MOTOR", estadoActivo: "DESCONECTADO", asignacionesHoy: [] },
+      { nombre: "DORA", rol: "CALIDAD", estadoActivo: "FINALIZADO", asignacionesHoy: [
+        { estado: "FINALIZADO", updated_at: new Date(pe("08:30")).toISOString(), fecha_asignacion: new Date(pe("08:00")).toISOString() },
+      ] },
+    ],
   };
   const { horas } = horasDelDia_(cfg, "2026-12-09");
 
@@ -68,14 +83,30 @@ describe("resumenCorte_", () => {
     const r = resumenCorte_({ live, cfg, hora: "10:00", horas });
     expect(r.bruta).toBe(4);
     expect(r.final).toBe(1);
-    expect(r.tramos.map(t => [t.desde, t.hasta, t.bruta])).toEqual([
-      ["07:00", "08:00", 2], ["08:00", "09:00", 1], ["09:00", "10:00", 1],
-    ]);
+    // Lo de la última hora: de las 09:00 a las 10:00.
+    expect(r.ultimo).toEqual({ desde: "09:00", hasta: "10:00", bruta: 1 });
     // 33 repartidos de 07:00 a 16:30: a las 10:00 tocan 3/9,5 de 33.
     expect(r.esperado).toBe(10);
     // El mes no cuenta lo que la jornada cerró después del corte.
     expect(r.mes.conv).toBe(99);
     expect(r.esUltimo).toBe(false);
+  });
+
+  it("la tabla por técnico: tramos empezados, sin desconectados ni cierres de otro día", () => {
+    const r = resumenCorte_({ live, cfg, hora: "11:30", horas });
+    const T = r.tabla;
+    expect(T.tramos.map(t => [t.label, t.enCurso])).toEqual([["07–10", false], ["10–13", true]]);
+    expect(T.conv.map(f => [f.nombre, f.celdas, f.total])).toEqual([["ANA", [1, 1], 2], ["BETO", [0, 0], 0]]);
+    expect(T.mitades).toEqual([1, 1]);
+    expect(T.carros).toEqual([4, 0]);
+    expect(T.calidad.map(f => f.celdas)).toEqual([[1, 0]]);
+    expect(T.aprobados).toEqual([1, 0]);
+  });
+
+  it("las conclusiones dicen lo que falta para la meta", () => {
+    const r = resumenCorte_({ live, cfg, hora: "10:00", horas });
+    expect(r.conclusiones[0].txt).toMatch(/^Para llegar a 33 a las 16:30 faltan 29 carros en 6,5 h/);
+    expect(r.conclusiones.length).toBeLessThanOrEqual(5);
   });
 
   it("el último corte de la lista es el cierre", () => {

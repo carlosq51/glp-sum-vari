@@ -34,7 +34,7 @@ import { minutosPE_, hhmmAMin_ } from "../public/js/core/format.js";
 import { r2GuardarJson_, r2ListarJson_, r2BorrarKey_ } from "../r2-uploads.js";
 import {
   horasDelDia_, corteQueToca_, resumenCorte_, textoCorte_, tarjetaHTML_, leerHoras_,
-  TARJETA_ANCHO, TARJETA_ALTO,
+  TARJETA_ANCHO, altoTarjeta_,
 } from "../lib/wsp-produccion.js";
 import { liveDeJornada_ } from "./supervisor.js";
 
@@ -53,17 +53,17 @@ async function armarCorte_({ cfg, fecha, hora, fresco }) {
   const live = await liveDeJornada_(fecha, { fresco });
   const { horas } = horasDelDia_(cfg, live.fecha || fecha);
   const r = resumenCorte_({ live, cfg, hora, horas });
-  return { r, texto: textoCorte_(r), html: tarjetaHTML_(r) };
+  return { r, texto: textoCorte_(r), html: tarjetaHTML_(r), alto: altoTarjeta_(r) };
 }
 
 async function encolar_({ cfg, fecha, hora, fresco = true }) {
   const grupo = s_(cfg.WSP_PROD_GRUPO);
   if (!grupo) throw new Error("Falta el grupo de WhatsApp (Admin → Configuración → Mensaje de producción).");
-  const { r, texto, html } = await armarCorte_({ cfg, fecha, hora, fresco });
+  const { r, texto, html, alto } = await armarCorte_({ cfg, fecha, hora, fresco });
   const id = `PROD_${r.fecha.replace(/-/g, "")}_${hora.replace(":", "")}`;
   await r2GuardarJson_(`${PREFIJO}${id}.json`, {
     id, tipo: "PRODUCCION", grupo, texto, html,
-    ancho: TARJETA_ANCHO, alto: TARJETA_ALTO,
+    ancho: TARJETA_ANCHO, alto,
     fecha: r.fecha, hora, creado: new Date().toISOString(),
   });
   emitEvent_("whatsapp-prod", { id });
@@ -153,8 +153,8 @@ router.get("/api/whatsapp/produccion/vista", requireRol_("ADMIN", "SUPERVISOR"),
     const fecha = fechaValida_(req.query.fecha, hoy);
     const { horas, propias } = horasDelDia_(cfg, fecha);
     const hora = leerHoras_(req.query.hora)[0] || horas[horas.length - 1] || "16:30";
-    const { texto, html } = await armarCorte_({ cfg, fecha, hora, fresco: false });
-    res.json({ ok: true, fecha, hora, horas, propias, texto, html, ancho: TARJETA_ANCHO, alto: TARJETA_ALTO });
+    const { texto, html, alto } = await armarCorte_({ cfg, fecha, hora, fresco: false });
+    res.json({ ok: true, fecha, hora, horas, propias, texto, html, ancho: TARJETA_ANCHO, alto });
   } catch (e) {
     console.error("[WSP-PROD] vista:", e.message);
     res.status(500).json({ ok: false, error: String(e.message || e) });
