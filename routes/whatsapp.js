@@ -16,6 +16,7 @@
 //
 //   · encolarFallaCalidad_()          lo llama routes/uploader.js tras subir
 //   · encolarIncidencia_()            lo llama routes/incidencias.js
+//   · encolarFotoRepetida_()          lo llama lib/aviso-fotos-repetidas.js
 //   · GET  /api/whatsapp/cola         agente: lo pendiente, del más viejo al
 //                                      más nuevo
 //   · POST /api/whatsapp/enviado      agente: ya salió → se borra de la cola
@@ -84,7 +85,22 @@ export function encolarIncidencia_({ vin, gravedad, nota, tecnico, tecnicoEmail,
   });
 }
 
-async function encolar_({ tipo, vin, nota, fotoUrls = [], email, titulo, tecnico = "", tecnicoEmail = "" }) {
+/**
+ * Fotos repetidas de un técnico de conversión (lib/aviso-fotos-repetidas.js):
+ * sale cuando el carro se pone verde en el mapa. Las fotos van en pares —
+ * la que mandó y la original igual— y se etiqueta a quien la subió.
+ */
+export function encolarFotoRepetida_({ vin, nota, fotoUrls, tecnico, tecnicoEmail }) {
+  return encolar_({
+    tipo: "FOTO_REPETIDA", vin, nota, fotoUrls, email: "",
+    autor: "Control de fotos",
+    titulo: "🚨🚨 *FOTO REPETIDA* 🚨🚨",
+    tecnico: s_(tecnico),
+    tecnicoEmail: s_(tecnicoEmail).toLowerCase(),
+  });
+}
+
+async function encolar_({ tipo, vin, nota, fotoUrls = [], email, titulo, tecnico = "", tecnicoEmail = "", autor = "" }) {
   try {
     const v = s_(vin).toUpperCase();
     if (!v) return false;
@@ -100,7 +116,7 @@ async function encolar_({ tipo, vin, nota, fotoUrls = [], email, titulo, tecnico
     const aviso = {
       id, tipo, vin: v, modelo, tecnico, tecnicoEmail,
       nota: s_(nota).slice(0, MAX_NOTA),
-      autor: u?.nombre || s_(email),
+      autor: autor || u?.nombre || s_(email),
       fotos: fotoUrls.filter(Boolean).slice(0, MAX_FOTOS),
       creado: ahora.toISOString(),
     };

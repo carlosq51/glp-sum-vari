@@ -15,6 +15,7 @@ import { bloqueoCierreCalidad_ } from "./ot-calidad.js";
 import { pendingSuggestions_ } from "../lib/ml-state.js";
 import { emitEvent_ } from "../lib/events.js";
 import { avisarCarroListo_ } from "../lib/aviso-listos.js";
+import { avisarFotosRepetidas_ } from "../lib/aviso-fotos-repetidas.js";
 import { getConfig_ } from "../lib/config.js";
 import {
   esOtDeUnSoloRol_, estadoGeneralDeAsignacion_, estadoGeneralDeConversion_, inicioDiaPeruISO_,
@@ -983,7 +984,11 @@ router.post("/api/evento", async (req, res) => {
         }
         await supabasePatch_("work_orders", { id: workOrderId }, woPatch);
         // El carro se puso verde en el mapa: aviso a quien lo mueve.
-        if (estadoGeneral === "FINALIZADO" && accion === "FIN") avisarCarroListo_(vin);
+        if (estadoGeneral === "FINALIZADO" && accion === "FIN") {
+          avisarCarroListo_(vin);
+          // Y si trae fotos repetidas, 🚨 al grupo de incidencias.
+          avisarFotosRepetidas_(vin);
+        }
         console.log(`[EVENTO] estado_general actualizado: ${estadoGeneral}`);
       } catch (err) {
         console.warn("[EVENTO] No se pudo actualizar estado_general:", err.message);
