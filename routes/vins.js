@@ -34,6 +34,11 @@ router.get("/api/vin-suggest", async (req, res) => {
     const searchPattern = encodeURIComponent(`%${q}%`);
     let query = `${process.env.SUPABASE_URL}/rest/v1/vins?`;
     query += `vin=ilike.${searchPattern}`;
+    // Los ramales viven en `vins` con un código RAMAL-… (routes/trabajo.js):
+    // tecleando 3 dígitos en Técnico o Calidad salía el ramal entre los carros
+    // y, al tocarlo, arrancaba una OT de calidad sobre un ramal. Quien pide
+    // `sin_ramales=1` (los buscadores de Técnico y Calidad) no los ve.
+    if (String(req.query.sin_ramales || "") === "1") query += `&vin=not.like.RAMAL-*`;
     query += `&select=vin,modelo,cliente`;
     query += `&order=vin.asc&limit=${limit}`;
 

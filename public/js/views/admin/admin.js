@@ -18,6 +18,7 @@ import { renderCalibracionesTab } from "./calibraciones.js";
 import { renderSimaxTab } from "./simax.js";
 import { renderMovilizadorTab } from "./movilizador.js";
 import { renderColaImpresion } from "../informe/cola-impresion.js";
+import { wspProduccionHTML_, bindWspProduccion_ } from "./wsp-produccion.js";
 
 // ─── Scanners para QR en Admin ────────────────────────────────────────
 const adminVinScanner_     = createScanner("adminVinQrReader");
@@ -845,6 +846,8 @@ async function loadTab() {
             </div>
           </div>
 
+          ${wspProduccionHTML_(cfg)}
+
           <!-- OBJETIVOS -->
           <div class="adminConfigSection">
             <h4 class="adminConfigTitle">Objetivos de producci\u00f3n</h4>
@@ -1193,6 +1196,7 @@ async function loadTab() {
 
       $id("btnSaveConfig")?.addEventListener("click", saveConfig_);
       $id("btnSaveHorarios")?.addEventListener("click", saveHorarios_);
+      bindWspProduccion_(cfg);
       $id("btnSaveMetas")?.addEventListener("click", saveMetas_);
       $id("btnSaveDespacho")?.addEventListener("click", saveDespacho_);
 

@@ -26,6 +26,7 @@ const tecnicoAC = createVinSuggest_({
   input: "vin",
   box:   "vinSuggest",
   min:   3,
+  sinRamales: true,
   guard: () => CORE.state.currentModule === "TECNICO",
   onPick: item => {
     const inp = $("vin");
@@ -38,6 +39,7 @@ const calidadAC = createVinSuggest_({
   input: "vinQ",
   box:   "vinSuggestQ",
   min:   3,
+  sinRamales: true,
   guard: () => CORE.state.currentModule === "CALIDAD",
   onPick: item => {
     const inp = $("vinQ");

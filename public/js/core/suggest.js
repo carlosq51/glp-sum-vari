@@ -127,12 +127,13 @@ export function createSuggest_({ input, box, fetchFn, renderItem, onPick, guard,
 
 // ── VIN suggest ───────────────────────────────────────────────────────────────
 // Fetches from /api/vin-suggest. Items: { vin, modelo }.
-export function createVinSuggest_({ input, box, onPick, guard, min = 1, debounce = 200, limit = 12 }) {
+// `sinRamales`: no sugerir los códigos RAMAL-… (Técnico y Calidad trabajan carros).
+export function createVinSuggest_({ input, box, onPick, guard, min = 1, debounce = 200, limit = 12, sinRamales = false }) {
   return createSuggest_({
     input, box, guard, min, debounce, limit,
     async fetchFn(q, lim) {
       try {
-        const res = await fetch(`/api/vin-suggest?q=${encodeURIComponent(q)}&limit=${lim}`);
+        const res = await fetch(`/api/vin-suggest?q=${encodeURIComponent(q)}&limit=${lim}${sinRamales ? "&sin_ramales=1" : ""}`);
         if (!res.ok) return [];
         const j = await res.json();
         return (j?.items || []).map(it => ({

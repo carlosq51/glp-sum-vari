@@ -26,6 +26,7 @@ import otCalidadRouter from "./routes/ot-calidad.js";
 import calibracionRouter from "./routes/calibracion.js";
 import simaxRouter from "./routes/simax.js";
 import whatsappRouter from "./routes/whatsapp.js";
+import whatsappProduccionRouter, { scheduleProduccionWsp_ } from "./routes/whatsapp-produccion.js";
 import telefonosRouter from "./routes/telefonos.js";
 import despachoRouter, { scheduleCierreJornada_, scheduleMotor_ } from "./routes/despacho.js";
 import { tiemposEstandar_ } from "./lib/tiempos-estandar.js";
@@ -137,6 +138,7 @@ app.use(otCalidadRouter);
 app.use(calibracionRouter);
 app.use(simaxRouter);
 app.use(whatsappRouter);
+app.use(whatsappProduccionRouter);
 app.use(telefonosRouter);
 app.use(movilizadorRouter);
 app.use(tecnicoRouter);
@@ -169,6 +171,7 @@ app.listen(PORT, "0.0.0.0", async () => {
   scheduleAutoRetrain_();
   scheduleAutoNormalize_();
   scheduleHorariosPausa_(); // hora de comida: pausa y reanuda desde el servidor
+  scheduleProduccionWsp_(); // mensaje de producción de cada corte al grupo de WhatsApp
   scheduleCierreJornada_(); // no-op mientras DESPACHO_MODO=OFF
   scheduleMotor_();         // idem: el motor no corre con el módulo apagado
   iniciarRealtime_();       // cambios de Apps Script → caches y pantallas (lib/realtime.js)

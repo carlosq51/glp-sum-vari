@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { supabaseHeaders_ } from "../lib/supabase.js";
-import { normalizeModelo_ } from "../lib/utils.js";
+import { normalizeModelo_, jornadaPeru_ } from "../lib/utils.js";
 import { getConfig_, invalidateConfigCache_ } from "../lib/config.js";
 import { emitEvent_ } from "../lib/events.js";
 import { requireRol_, usuariosPorIds_, usuariosActivos_ } from "../lib/authz.js";
@@ -210,11 +210,17 @@ router.post("/api/admin/pausa-masiva", requireRol_("ADMIN", "SUPERVISOR"), async
     // hiciera, el botón del supervisor pasaría a decir "Reanudar todas" durante
     // el almuerzo y al pulsarlo levantaría también las OTs que él había pausado
     // a propósito.
+    // La jornada va al lado: la parada vence sola al día siguiente
+    // (lib/config.js · conPausaDeHoy_), sin que nadie tenga que "reanudar".
     const SUPABASE_URL = process.env.SUPABASE_URL;
+    const cfg = await getConfig_();
     await fetch(`${SUPABASE_URL}/rest/v1/app_config`, {
       method: "POST",
       headers: { ...supabaseHeaders_(), "Prefer": "resolution=merge-duplicates,return=representation" },
-      body: JSON.stringify({ key: "PAUSA_GLOBAL_ACTIVA", value: accion === "PAUSA" ? "1" : "0" }),
+      body: JSON.stringify([
+        { key: "PAUSA_GLOBAL_ACTIVA", value: accion === "PAUSA" ? "1" : "0" },
+        { key: "PAUSA_GLOBAL_JORNADA", value: jornadaPeru_(cfg.LIVE_JORNADA_INICIO) },
+      ]),
     }).catch(() => {});
 
     invalidateConfigCache_(); // PAUSA_GLOBAL_ACTIVA cambió

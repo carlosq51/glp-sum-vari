@@ -548,6 +548,18 @@ router.post("/api/evento", async (req, res) => {
       vin = await nuevoVinRamal_(tipoRamal);
     }
 
+    // Un código RAMAL-… es un ramal, no un carro: solo el ramalero lo trabaja.
+    // Calidad llegó a iniciar (y cerrar) OTs sobre ramales eligiéndolos en el
+    // buscador de VIN; el buscador ya no los ofrece y aquí se cierra la puerta.
+    if (!isRamalero && /^RAMAL-/i.test(vin)) {
+      return res.status(400).json({
+        ok: false,
+        error: `"${vin}" es un ramal, no un carro. Escribe el VIN del vehículo.`,
+        errorType: "VIN_ES_RAMAL",
+        vin,
+      });
+    }
+
     if (!email || !vin || !rolTrabajo || !accion) {
       return res.status(400).json({
         ok: false,

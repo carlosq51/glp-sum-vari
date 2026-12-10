@@ -35,6 +35,7 @@ import { existsSync, statSync, rmSync, appendFileSync, readFileSync, writeFileSy
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { canalRepuestos } from "./repuestos.mjs";
+import { canalProduccion } from "./produccion.mjs";
 
 const makeWASocket = B.makeWASocket || B.default?.default || B.default;
 const { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, Browsers } = B;
@@ -313,12 +314,14 @@ async function conectar_() {
       log(listo ? `WhatsApp conectado. Grupo: "${GRUPO}".${PRUEBA ? " · MODO PRUEBA (no manda)" : ""}` : "WhatsApp conectado, pero sin grupo.");
       if (listo) revisar_();
       repuestos.alConectar().catch(err => log("Repuestos:", err.message));
+      produccion.alConectar();
     }
 
     if (connection === "close") {
       listo = false;
       conectado = false;
       repuestos.alDesconectar();
+      produccion.alDesconectar();
       const codigo = lastDisconnect?.error?.output?.statusCode;
       if (codigo === DisconnectReason.loggedOut) {
         // Desvincularon la laptop desde el celular: hay que escanear de nuevo.
@@ -444,7 +447,11 @@ async function escuchar_() {
           buf = buf.slice(corte + 2);
           const data = bloque.split("\n").filter(l => l.startsWith("data:")).map(l => l.slice(5)).join("\n");
           if (!data) continue;
-          try { if (JSON.parse(data).topic === "whatsapp") revisar_(); } catch { /* no es JSON */ }
+          try {
+            const topic = JSON.parse(data).topic;
+            if (topic === "whatsapp") revisar_();
+            if (topic === "whatsapp-prod") produccion.revisar();
+          } catch { /* no es JSON */ }
         }
       }
       log("El servidor cerró la conexión. Reconectando…");
@@ -458,6 +465,11 @@ async function escuchar_() {
 // Entregas de Almacén de la app de Repuestos al grupo ALMACEN REPUESTOS (ver repuestos.mjs).
 const repuestos = canalRepuestos({
   sock: () => sock, log, telefonos: telefonos_, buscarGrupo: buscarGrupo_, normal: normal_, espera: espera_, prueba: PRUEBA,
+});
+
+// La producción de cada corte, como imagen, al grupo que elija el Admin (ver produccion.mjs).
+const produccion = canalProduccion({
+  sock: () => sock, log, app: APP, email: EMAIL, buscarGrupo: buscarGrupo_, espera: espera_, prueba: PRUEBA,
 });
 
 log(`Grupo:    ${GRUPO}`);

@@ -1466,6 +1466,24 @@ export function jornadaPedida_(req, hoyStr) {
   return q === hoyStr ? null : q;
 }
 
+/**
+ * El LIVE de una jornada (null = la de hoy), del mismo cache que el panel.
+ * Lo usa el mensaje de producción de cada corte (routes/whatsapp-produccion.js);
+ * `fresco` se salta el cache para no mandar un corte con un minuto de retraso.
+ */
+export async function liveDeJornada_(fecha = null, { fresco = false } = {}) {
+  const cfg = await getConfig_();
+  const hoyStr = jornadaPeru_(cfg.LIVE_JORNADA_INICIO || "05:00");
+  const f = fecha && fecha !== hoyStr ? fecha : null;
+  return cachedByTopics_(
+    `supervisor:live:${f || hoyStr}`,
+    TOPICS_LIVE,
+    f ? cfg.LIVE_CACHE_MES_MS : cfg.SRV_CACHE_PESADO_MS,
+    () => armarLiveSupervisor_(f),
+    { bypass: fresco },
+  );
+}
+
 router.get("/api/supervisor/live", async (req, res) => {
   try {
     const cfg = await getConfig_();
