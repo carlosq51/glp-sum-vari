@@ -39,7 +39,9 @@ import { supabaseServiceHeaders_ } from "../lib/supabase.js";
 import { requireRol_ } from "../lib/authz.js";
 import { emitEvent_ } from "../lib/events.js";
 import { sendPushToEmails_ } from "../lib/push.js";
-import { validarListaSimax_, resumirReporteSimax_ } from "../lib/simax-lista.js";
+import { validarListaSimax_, resumirReporteSimax_, capturaSimax_, esCapturaSimax_ } from "../lib/simax-lista.js";
+import { r2GuardarBinario_, r2LeerBinario_ } from "../r2-uploads.js";
+import { randomUUID } from "node:crypto";
 
 const router = Router();
 const TABLA = "simax_ejecuciones";
@@ -180,6 +182,17 @@ async function cerrar_(t, estado, extra = {}) {
   avisarFin_(t).catch(() => {});
 }
 
+/**
+ * El resumen tal como lo ve la app: de la captura del error solo va que existe
+ * (nombre, hora, tamaño), no su clave de R2. La imagen se pide aparte, con rol,
+ * a GET /api/simax/ejecuciones/:id/captura.
+ */
+function resumenPublico_(r) {
+  if (!r || typeof r !== "object" || !r.captura) return r || {};
+  const { key, ...cap } = r.captura;
+  return { ...r, captura: key ? cap : undefined };
+}
+
 /** Lo que ve la app de una ejecución. `completa` agrega lista y reporte. */
 function vista_(t, { completa = false } = {}) {
   const f = t.fila;
@@ -188,7 +201,7 @@ function vista_(t, { completa = false } = {}) {
     vin_prueba: f.vin_prueba, max_vin: f.max_vin, total_vin: f.total_vin,
     solicitado_por: f.solicitado_por, equipo: f.equipo,
     created_at: f.created_at, iniciada_at: f.iniciada_at, terminada_at: f.terminada_at,
-    resumen: f.resumen || {}, error: f.error || null,
+    resumen: resumenPublico_(f.resumen), error: f.error || null,
     progreso: t.vivo?.progreso || f.progreso || null,
     progresoHaceS: t.vivo?.at ? Math.round((Date.now() - t.vivo.at) / 1000) : null,
     eventos: t.eventos || f.eventos || [],
@@ -253,7 +266,9 @@ router.get("/api/simax/estado", requireRol_(...ROLES), async (req, res) => {
       tablaFalta = mensajeUtil_(err);
     }
     // Lo que está en memoria manda (el estado de la base puede ir 2 s atrás).
-    historial = (historial || []).map(f => (trabajos_.has(f.id) ? { ...f, ...vista_(trabajos_.get(f.id)), eventos: undefined, progreso: undefined } : f));
+    historial = (historial || []).map(f => (trabajos_.has(f.id)
+      ? { ...f, ...vista_(trabajos_.get(f.id)), eventos: undefined, progreso: undefined }
+      : { ...f, resumen: resumenPublico_(f.resumen) }));
     res.json({ ok: true, agente: agenteDiag_(), abierta: ab ? vista_(ab) : null, historial, tablaFalta });
   } catch (err) {
     console.error("[simax] estado:", err.message);
@@ -493,6 +508,42 @@ function reporteLimpio_(r) {
   };
 }
 
+/**
+ * La captura de pantalla del error (la manda la laptop con el fin) va a R2
+ * con una clave que no se puede adivinar; en la fila queda solo su clave y
+ * nombre. Si no llega, no es una imagen o R2 falla, se sigue sin ella: el
+ * reporte importa más que la foto.
+ */
+async function guardarCaptura_(t, raw) {
+  const c = capturaSimax_(raw);
+  if (!c) return null;
+  try {
+    const bytes = Buffer.from(c.base64, "base64");
+    if (!esCapturaSimax_(bytes, c.tipo)) return null;
+    const key = `simax-capturas/${t.fila.id}/${randomUUID()}.${c.tipo === "image/png" ? "png" : "jpg"}`;
+    await r2GuardarBinario_(key, bytes, c.tipo);
+    return { key, nombre: c.nombre, tipo: c.tipo, bytes: bytes.length, at: new Date().toISOString() };
+  } catch (err) {
+    console.warn("[simax] captura:", err.message);
+    return null;
+  }
+}
+
+router.get("/api/simax/ejecuciones/:id/captura", requireRol_(...ROLES), async (req, res) => {
+  try {
+    const t = await trabajo_(s_(req.params.id));
+    const key = t?.fila?.resumen?.captura?.key;
+    if (!key) return res.status(404).json({ ok: false, error: "Esta ejecución no tiene captura de pantalla." });
+    const { bytes, tipo } = await r2LeerBinario_(key);
+    res.set("Content-Type", tipo || t.fila.resumen.captura.tipo || "image/jpeg");
+    res.set("Cache-Control", "private, no-store");
+    res.send(bytes);
+  } catch (err) {
+    console.error("[simax] captura GET:", err.message);
+    res.status(500).json({ ok: false, error: mensajeUtil_(err) });
+  }
+});
+
 router.post("/api/simax/agente/fin/:id", requireRol_(...ROLES), async (req, res) => {
   try {
     const t = await trabajo_(s_(req.params.id));
@@ -502,7 +553,9 @@ router.post("/api/simax/agente/fin/:id", requireRol_(...ROLES), async (req, res)
     const p = progresoLimpio_(b.progreso);
     if (p) { anotarCambio_(t, p); t.vivo = { at: Date.now(), progreso: p }; }
     const reporte = reporteLimpio_(b.reporte);
-    const resumen = reporte ? resumirReporteSimax_(reporte) : {};
+    // un fin repetido (la laptop reintenta si la app no respondió) no borra la captura ya guardada
+    const captura = (await guardarCaptura_(t, b.captura)) || t.fila.resumen?.captura || null;
+    const resumen = { ...(reporte ? resumirReporteSimax_(reporte) : {}), ...(captura ? { captura } : {}) };
 
     let estado = ["TERMINADA", "DETENIDA", "ERROR"].includes(s_(b.estado).toUpperCase()) ? s_(b.estado).toUpperCase() : "ERROR";
     let error = null;

@@ -233,3 +233,20 @@
   .smxBusca { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .smxLatido { animation: none; } }
+
+/* captura de pantalla del error (se abre encima de todo, fuera de .smx) */
+.smxCapFila { margin-top: 8px; }
+.smxCapFila .smxCaptura, .smxRecien .smxCaptura { width: auto; height: 34px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; }
+.smxCapVer {
+  position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column;
+  background: color-mix(in srgb, #000 82%, transparent);
+}
+.smxCapBarra {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 16px;
+  background: var(--surface); color: var(--text); border-bottom: 1px solid var(--surfaceLine);
+}
+.smxCapBarra span { flex: 1; min-width: 0; color: var(--muted); }
+.smxCapBarra a, .smxCapBarra button { width: auto; height: 34px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.smxCapCuerpo { flex: 1; overflow: auto; padding: 16px; -webkit-overflow-scrolling: touch; }
+.smxCapCuerpo img { display: block; width: 100%; max-width: 1600px; margin: 0 auto; height: auto; cursor: zoom-in; border-radius: var(--radiusSm); }
+.smxCapCuerpo img.is-real { width: auto; max-width: none; cursor: zoom-out; }

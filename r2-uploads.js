@@ -661,6 +661,24 @@ export async function r2ListarJson_(prefix, max = 50) {
   return out;
 }
 
+// ─── Binarios privados (capturas del robot SIMAX) ───────────────────────────
+// No se arma URL pública: la app los pide al servidor (con rol) y el servidor
+// los lee de aquí. La clave lleva un UUID para que no se pueda adivinar.
+
+export async function r2GuardarBinario_(key, bytes, contentType) {
+  await getClient().send(new PutObjectCommand({
+    Bucket: R2_BUCKET(), Key: key,
+    Body: bytes,
+    ContentType: contentType,
+    CacheControl: "private, no-store",
+  }));
+}
+
+export async function r2LeerBinario_(key) {
+  const o = await getClient().send(new GetObjectCommand({ Bucket: R2_BUCKET(), Key: key }));
+  return { bytes: Buffer.from(await o.Body.transformToByteArray()), tipo: o.ContentType || "" };
+}
+
 export async function r2BorrarKey_(key) {
   await getClient().send(new DeleteObjectCommand({ Bucket: R2_BUCKET(), Key: key }));
 }

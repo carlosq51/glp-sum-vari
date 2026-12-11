@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  leerListaSimax_, tablaDesdeTexto_, sugerirColumnas_, filasDesdeTabla_, normalizarFechaSimax_, validarListaSimax_, resumirReporteSimax_, estadoSimax_,
+  leerListaSimax_, tablaDesdeTexto_, sugerirColumnas_, filasDesdeTabla_, normalizarFechaSimax_, validarListaSimax_, resumirReporteSimax_, estadoSimax_, capturaSimax_, esCapturaSimax_, SIMAX_CAPTURA_MAX_BYTES,
 } from "../lib/simax-lista.js";
 
 // La lista que se pega en Admin → Robot SIMAX llega de Excel, de un CSV o de
@@ -137,5 +137,33 @@ describe("resumirReporteSimax_", () => {
       total: 4, registrados: 1, incompletos: 1, noRegistrados: 2, escritos: 1,
     });
     expect(estadoSimax_("OK (verificado)").grupo).toBe("ok");
+  });
+});
+
+// La captura del error viaja de la laptop al servidor en base64. Lo que no es
+// una imagen chica y bien formada se descarta: no se guarda en R2.
+describe("capturaSimax_ / esCapturaSimax_", () => {
+  const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(200, 7)]);
+  const b64 = jpg.toString("base64");
+
+  it("acepta un JPG en base64 y cuenta sus bytes", () => {
+    const c = capturaSimax_({ nombre: "20261207_191456_grupo paso0.png", tipo: "image/jpeg", base64: b64 });
+    expect(c).toMatchObject({ tipo: "image/jpeg", bytes: jpg.length, nombre: "20261207_191456_grupo_paso0.png" });
+    expect(esCapturaSimax_(Buffer.from(c.base64, "base64"), c.tipo)).toBe(true);
+  });
+
+  it("rechaza tipo raro, base64 roto, vacía o demasiado grande", () => {
+    expect(capturaSimax_(null)).toBeNull();
+    expect(capturaSimax_({ tipo: "text/html", base64: b64 })).toBeNull();
+    expect(capturaSimax_({ tipo: "image/jpeg", base64: "no es base64!!" })).toBeNull();
+    expect(capturaSimax_({ tipo: "image/jpeg", base64: "" })).toBeNull();
+    const grande = Buffer.alloc(SIMAX_CAPTURA_MAX_BYTES + 3).toString("base64");
+    expect(capturaSimax_({ tipo: "image/jpeg", base64: grande })).toBeNull();
+  });
+
+  it("los primeros bytes tienen que ser de la imagen que dice ser", () => {
+    expect(esCapturaSimax_(Buffer.from("<html>"), "image/jpeg")).toBe(false);
+    expect(esCapturaSimax_(jpg, "image/png")).toBe(false);
+    expect(esCapturaSimax_(Buffer.from([0x89, 0x50, 0x4e, 0x47, 1]), "image/png")).toBe(true);
   });
 });

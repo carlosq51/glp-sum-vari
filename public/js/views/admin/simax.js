@@ -161,6 +161,55 @@ function vivo_(e, agente) {
     </section>`;
 }
 
+// ── Captura de pantalla del error ───────────────────────────────────────
+// La laptop la manda al terminar con error; el servidor la guarda en R2 sin
+// URL pública. Se pide con el correo (x-user-email) y se muestra encima.
+function botonCaptura_(e) {
+  return `<button type="button" class="adminBtnGhost smxCaptura" data-id="${esc(e.id)}">${icon("camera", 15)} Ver captura del error</button>`;
+}
+
+async function verCaptura_(btn) {
+  const txt = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = "Cargando captura…";
+  try {
+    const r = await fetch(`/api/simax/ejecuciones/${encodeURIComponent(btn.dataset.id)}/captura`, {
+      headers: { "x-user-email": getEmail() || "" },
+    });
+    if (!r.ok) {
+      let msg = `HTTP ${r.status}`;
+      try { msg = (await r.json()).error || msg; } catch { /* sin cuerpo */ }
+      throw new Error(msg);
+    }
+    const url = URL.createObjectURL(await r.blob());
+    const ov = document.createElement("div");
+    ov.className = "smxCapVer";
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-label", "Captura de pantalla del error");
+    ov.innerHTML = `
+      <div class="smxCapBarra">
+        <span class="small">Toca la imagen para verla en tamaño real</span>
+        <a class="adminBtnGhost" href="${url}" download="captura-simax.jpg">${icon("download", 15)} Descargar</a>
+        <button type="button" class="adminBtnGhost smxCapCerrar">${icon("x", 15)} Cerrar</button>
+      </div>
+      <div class="smxCapCuerpo"><img src="${url}" alt="Pantalla de SIMAX cuando el robot se detuvo"></div>`;
+    const cerrar = () => { ov.remove(); URL.revokeObjectURL(url); document.removeEventListener("keydown", tecla); };
+    const tecla = (ev) => { if (ev.key === "Escape") cerrar(); };
+    ov.addEventListener("click", (ev) => {
+      if (ev.target.closest(".smxCapCerrar") || ev.target === ov) { cerrar(); return; }
+      const img = ev.target.closest(".smxCapCuerpo img");
+      if (img) img.classList.toggle("is-real");
+    });
+    document.addEventListener("keydown", tecla);
+    document.body.appendChild(ov);
+    btn.innerHTML = txt;
+  } catch (err) {
+    btn.textContent = `No se pudo abrir la captura: ${err.message || err}`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 function recien_(e) {
   const r = e.resumen || {};
   const cuentas = r.total ? `${r.registrados || 0} de ${r.total} registrados${r.noRegistrados ? ` · ${r.noRegistrados} sin registrar` : ""}${r.incompletos ? ` · ${r.incompletos} incompletos` : ""}` : "";
@@ -171,6 +220,7 @@ function recien_(e) {
         <h4>${e.estado === "TERMINADA" ? "Terminó" : ESTADO_EJ[e.estado]?.txt || e.estado} · ${tipoModo_(e)}</h4>
         <div class="small muted">${esc(cuentas || e.error || "")}</div>
       </div>
+      ${e.resumen?.captura ? botonCaptura_(e) : ""}
       <button type="button" class="adminBtnOk smxVer" data-id="${e.id}">Ver reporte ${icon("chevronRight", 15)}</button>
       <button type="button" class="smxCerrarRecien" title="Cerrar" aria-label="Cerrar">${icon("x", 15)}</button>
     </section>`;
@@ -509,7 +559,10 @@ function detalle_(e) {
           ${e.reporte || e.lista ? `<button type="button" class="adminBtnGhost smxExcel">${icon("download", 15)} Excel</button>` : ""}
         </div>
       </div>
-      ${e.error ? `<div class="smxAviso" data-tono="${e.estado === "ERROR" ? "bad" : ""}"><b>${e.estado === "DETENIDA" ? "Detenido" : "Error"}:</b> ${esc(e.error)}${p.captura ? `<br><small>Captura de pantalla en la laptop: <code>capturas\\${esc(p.captura)}</code></small>` : ""}</div>` : ""}
+      ${e.error ? `<div class="smxAviso" data-tono="${e.estado === "ERROR" ? "bad" : ""}"><b>${e.estado === "DETENIDA" ? "Detenido" : "Error"}:</b> ${esc(e.error)}${
+        e.resumen?.captura
+          ? `<div class="smxCapFila">${botonCaptura_(e)}</div>`
+          : p.captura ? `<br><small>Captura de pantalla en la laptop: <code>capturas\\${esc(p.captura)}</code></small>` : ""}</div>` : ""}
       ${sinReporte}
       ${kpis}
       ${hojas.length ? `
@@ -758,6 +811,8 @@ export async function renderSimaxTab(wrap) {
     if (t.closest(".smxCerrarRecien")) { st.recienTerminada = null; pintarPanel_(host); return; }
     if (t.closest(".smxVolver")) { cerrarDetalle_(host); return; }
     if (t.closest(".smxExcel") && st.detalle) { excel_(st.detalle); return; }
+    const cap = t.closest(".smxCaptura");
+    if (cap) { verCaptura_(cap); return; }
     if (t.closest(".smxReenviar") && st.detalle?.lista) {
       const tabla = [["VIN", "FECHA_ENTRADA", "FECHA_SALIDA"], ...st.detalle.lista.map(f => [f.vin, f.fe, f.fs])];
       st.tipo = st.detalle.tipo; st.modo = st.detalle.modo;
