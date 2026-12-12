@@ -30,7 +30,7 @@ const ESTADO_EJ = {
   ERROR:     { txt: "Error", tono: "bad" },
 };
 const AYUDA = {
-  GRUPOS: "Una pasada por ubicación de origen (Arribo, AASA, Revoshop, PDI): marca todos los VIN de esa ubicación y los mueve juntos. Es lo más rápido.",
+  GRUPOS: "Una pasada por ubicación de origen (Arribo, EMSA, PDI): marca todos los VIN de esa ubicación y los mueve juntos. Es lo más rápido.",
   UNO: "Consulta y mueve cada VIN por separado. Más lento (~5 s por VIN), útil para pocos carros o para repasar los que quedaron.",
   PRUEBA: "No guarda nada en SIMAX: llena la ventana Mantenimiento de Ubicaciones y la deja abierta en la laptop para revisarla. Hay que cerrarla allí SIN guardar.",
   REAL: "Registra los movimientos en SIMAX. Si se detiene, al mandar la misma lista otra vez continúa donde quedó.",
