@@ -36,7 +36,7 @@ import {
   horasDelDia_, corteQueToca_, resumenCorte_, textoCorte_, tarjetaHTML_, leerHoras_,
   TARJETA_ANCHO, altoTarjeta_,
 } from "../lib/wsp-produccion.js";
-import { liveDeJornada_ } from "./supervisor.js";
+import { liveDeJornada_, modelosDeVinsSrv_ } from "./supervisor.js";
 
 const router = Router();
 const PREFIJO = "avisos-wsp-prod/";
@@ -52,7 +52,14 @@ const inicio_ = (cfg) => hhmmAMin_(String(cfg.LIVE_JORNADA_INICIO || "05:00")) ?
 async function armarCorte_({ cfg, fecha, hora, fresco }) {
   const live = await liveDeJornada_(fecha, { fresco });
   const { horas } = horasDelDia_(cfg, live.fecha || fecha);
-  const r = resumenCorte_({ live, cfg, hora, horas });
+  // El modelo de cada mitad cerrada: el LIVE solo lo trae de los carros
+  // completos, y la tabla lo pinta por técnico y tramo.
+  const conocidos = new Set([...(live.cierresDet?.conv || []), ...(live.cierresDet?.cal || [])]
+    .filter(c => c.modelo).map(c => c.vin));
+  const faltan = new Set((live.techs || []).flatMap(t => (t.asignacionesHoy || [])
+    .filter(a => a.estado === "FINALIZADO" && a.vin && !conocidos.has(a.vin)).map(a => a.vin)));
+  const modelos = faltan.size ? await modelosDeVinsSrv_(faltan).catch(() => ({})) : {};
+  const r = resumenCorte_({ live, cfg, hora, horas, modelos });
   return { r, texto: textoCorte_(r), html: tarjetaHTML_(r), alto: altoTarjeta_(r) };
 }
 

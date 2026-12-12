@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  leerHoras_, horasDelDia_, corteQueToca_, resumenCorte_, textoCorte_, tarjetaHTML_,
+  leerHoras_, horasDelDia_, corteQueToca_, resumenCorte_, textoCorte_, tarjetaHTML_, modeloCorto_,
 } from "../lib/wsp-produccion.js";
 
 const cfg = {
@@ -28,7 +28,9 @@ describe("horasDelDia_", () => {
   it("domingo: nada", () => {
     expect(horasDelDia_(cfg, "2026-12-13").horas).toEqual([]);
   });
-  it("sábado: hasta el fin de turno, que siempre sale", () => {
+  it("sábado: el último corte es WSP_PROD_SABADO_CIERRE, que siempre sale", () => {
+    expect(horasDelDia_({ ...cfg, WSP_PROD_SABADO_CIERRE: "11:20" }, "2026-12-12").horas).toEqual(["08:00", "09:00", "10:00", "11:20"]);
+    // Sin él, el fin de turno.
     expect(horasDelDia_(cfg, "2026-12-12").horas).toEqual(["08:00", "09:00", "10:00", "11:30"]);
   });
   it("la lista de 'solo hoy' manda ese día y no otro", () => {
@@ -64,8 +66,8 @@ describe("resumenCorte_", () => {
     asistenciaConv: { marcaron: 20, plantilla: 30 },
     techs: [
       { nombre: "ANA", rol: "MOTOR", estadoActivo: "TRABAJANDO", asignacionesHoy: [
-        { estado: "FINALIZADO", updated_at: new Date(pe("08:00")).toISOString(), fecha_asignacion: new Date(pe("07:00")).toISOString() },
-        { estado: "FINALIZADO", updated_at: new Date(pe("11:00")).toISOString(), fecha_asignacion: new Date(pe("08:10")).toISOString() },
+        { vin: "V1", estado: "FINALIZADO", updated_at: new Date(pe("08:00")).toISOString(), fecha_asignacion: new Date(pe("07:00")).toISOString() },
+        { vin: "V2", estado: "FINALIZADO", updated_at: new Date(pe("11:00")).toISOString(), fecha_asignacion: new Date(pe("08:10")).toISOString() },
         { estado: "FINALIZADO", updated_at: new Date(pe("12:00")).toISOString(), cerradoDespues: true },
       ] },
       { nombre: "BETO", rol: "TANQUE", estadoActivo: "PAUSADO", asignacionesHoy: [
@@ -101,6 +103,20 @@ describe("resumenCorte_", () => {
     expect(T.carros).toEqual([4, 0]);
     expect(T.calidad.map(f => f.celdas)).toEqual([[1, 0]]);
     expect(T.aprobados).toEqual([1, 0]);
+  });
+
+  it("cada celda dice qué modelos cerró, en orden", () => {
+    const l = { ...live, cierresDet: { conv: [{ vin: "V1", modelo: "Jetour X70" }], cal: [] } };
+    const r = resumenCorte_({ live: l, cfg, hora: "11:30", horas, modelos: { V2: "VW Tera" } });
+    expect(r.tabla.conv[0].det).toEqual([["X70"], ["VW T"]]);
+    expect(r.tabla.conv[1].det).toEqual([[], []]);
+    const html = tarjetaHTML_(r);
+    expect(html).toContain('<b class="chip jt">X70</b>');
+    expect(html).toContain('<b class="chip vw">VW T</b>');
+  });
+
+  it("modelo abreviado", () => {
+    expect(["KYC X5", "VW Polo", "", "Jetour X70"].map(modeloCorto_)).toEqual(["X5", "VW P", "?", "X70"]);
   });
 
   it("sin permiso, el grupo no ve meta ni esperado", () => {

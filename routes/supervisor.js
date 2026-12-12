@@ -580,6 +580,12 @@ async function armarReporteSupervisor_(payload) {
  * una URL que el servidor rechaza por longitud. Un trozo que falla deja sus
  * VINs sin modelo en vez de tumbar la respuesta.
  */
+/** Lo mismo, para otros módulos (el mensaje de producción). */
+export async function modelosDeVinsSrv_(vins) {
+  const cfg = await getConfig_();
+  return modelosDeVins_(process.env.SUPABASE_URL, supabaseHeaders_(), cfg, vins);
+}
+
 async function modelosDeVins_(SUPABASE_URL, headers, cfg, vins) {
   const vinsMap = {};
   const vinsArray = Array.from(vins).filter(Boolean);
